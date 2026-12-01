@@ -148,6 +148,23 @@
 			document.addEventListener( 'visibilitychange', function () { if ( document.hidden ) { stop(); } else { start(); } } );
 		}
 
+		// Endlos wischen: am letzten Beitrag weiter nach links wischen → zurück zum ersten,
+		// am ersten nach rechts wischen → zum letzten (die Scroll-Leiste selbst kann nicht umbrechen).
+		var tx = 0, ty = 0, from = 0;
+		track.addEventListener( 'touchstart', function ( e ) {
+			tx = e.touches[ 0 ].clientX;
+			ty = e.touches[ 0 ].clientY;
+			from = current;
+		}, { passive: true } );
+		track.addEventListener( 'touchend', function ( e ) {
+			var t = e.changedTouches[ 0 ];
+			var dx = t.clientX - tx, dy = t.clientY - ty;
+			if ( Math.abs( dx ) < 40 || Math.abs( dx ) < Math.abs( dy ) ) { return; }
+			var last = slides.length - 1;
+			if ( dx < 0 && from === last && current === last ) { go( 0 ); }
+			if ( dx > 0 && from === 0 && current === 0 ) { go( last ); }
+		}, { passive: true } );
+
 		mark( 0 );
 		start();
 	}

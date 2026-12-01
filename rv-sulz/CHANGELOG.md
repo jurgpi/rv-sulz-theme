@@ -8,6 +8,11 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.14.2] – 2026-12-01
+### Geändert
+- Karussell am Handy: Beim letzten Beitrag weiterwischen springt zurück zum ersten, beim ersten
+  zurückwischen zum letzten – wie bei den Pfeilen.
+
 ## [1.14.1] – 2026-12-01
 ### Geändert
 - Karussell: Bedienleiste (Pfeile, Punkte, Pause) unten statt oben – am Computer unten rechts auf Höhe
