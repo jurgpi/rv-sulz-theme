@@ -8,6 +8,17 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.14.1] – 2026-12-01
+### Geändert
+- Karussell: Bedienleiste (Pfeile, Punkte, Pause) unten statt oben – am Computer unten rechts auf Höhe
+  des Datums, am Handy mittig unter dem Bild.
+### Behoben
+- Karussell blätterte nicht automatisch weiter, wenn im System „Animationen reduzieren“ eingeschaltet ist
+  (z. B. Windows „Animationseffekte“ aus) – jetzt wird weitergeschaltet, nur ohne Gleiten.
+- Nach einem Klick auf Pfeil oder Punkt blieb das automatische Weiterblättern dauerhaft stehen; ebenso
+  am Handy nach dem Wischen. Es hält jetzt nur noch per Pause-Knopf oder bei Tastaturbedienung an
+  (nicht mehr, wenn die Maus darüber liegt).
+
 ## [1.14.0] – 2026-12-01
 ### Neu
 - Startseite: Die große Top-Kachel ist jetzt ein **Karussell** mit mehreren Beiträgen – wischen am Handy,

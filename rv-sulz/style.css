@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.14.0
+Version: 1.14.1
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -756,7 +756,8 @@ html.rv-dark .wpcf7 .wpcf7-submit, html.rv-dark .rv-consent__btn { box-shadow: 0
 .rv-q-hero-main .rv-tile--big { height: 100%; }
 
 .rv-slider__bar {
-	position: absolute; top: 1rem; right: 1rem; z-index: 5;
+	/* unten rechts, auf Höhe der Datumszeile */
+	position: absolute; bottom: calc(var(--wp--preset--spacing--50) - .5rem); right: var(--wp--preset--spacing--50); z-index: 5;
 	display: flex; align-items: center; gap: .25rem; padding: .25rem;
 	border-radius: 999px; background: rgba(12, 30, 68, .62);
 	backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -781,7 +782,8 @@ html.rv-dark .wpcf7 .wpcf7-submit, html.rv-dark .rv-consent__btn { box-shadow: 0
 .rv-slider__btn:focus-visible, .rv-slider__dot:focus-visible { outline: 3px solid var(--wp--preset--color--himmel); outline-offset: 1px; }
 
 @media (max-width: 781px) {
-	.rv-slider__bar { top: .75rem; right: .75rem; }
+	/* Am Handy unter dem Bild, damit sie Titel und Datum nicht verdeckt */
+	.rv-slider__bar { position: static; width: fit-content; margin: .75rem auto 0; background: var(--wp--preset--color--enzian, #1F4D9A); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 }
 @media (pointer: coarse) {
 	.rv-slider__btn { width: 44px; height: 44px; }

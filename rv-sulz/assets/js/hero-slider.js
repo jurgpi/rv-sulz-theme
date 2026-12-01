@@ -4,7 +4,7 @@
  * Grundlage ist die Beitragsliste des Query-Blocks: per CSS eine waagrechte, einrastende
  * Scroll-Leiste (funktioniert auch ohne Skript per Wischen). Dieses Skript ergänzt
  * Pfeile, Punkte, Tastatur und – falls eingeschaltet – automatisches Weiterblättern
- * mit Pause-Knopf. Bei „Bewegung reduzieren“ im System läuft nichts automatisch.
+ * mit Pause-Knopf. Bei „Bewegung reduzieren“ im System wird ohne Gleit-Animation gewechselt.
  */
 ( function () {
 	'use strict';
@@ -32,7 +32,7 @@
 		if ( slides.length < 2 ) { return; }
 
 		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-		var auto = root.getAttribute( 'data-rv-auto' ) === '1' && ! reduce;
+		var auto = root.getAttribute( 'data-rv-auto' ) === '1'; // bei „Bewegung reduzieren“: trotzdem weiter, aber ohne Gleiten
 		var delay = Math.max( 3, parseInt( root.getAttribute( 'data-rv-speed' ), 10 ) || 6 ) * 1000;
 		var current = 0;
 		var timer = null;
@@ -123,7 +123,7 @@
 				timer = setInterval( function () { go( current + 1 ); }, delay );
 			}
 		}
-		function restart() { if ( timer ) { start(); } }
+		function restart() { start(); }
 
 		if ( auto ) {
 			toggle.addEventListener( 'click', function () {
@@ -132,14 +132,19 @@
 				toggle.setAttribute( 'aria-label', userPaused ? 'Automatisches Weiterblättern starten' : 'Automatisches Weiterblättern anhalten' );
 				if ( userPaused ) { stop(); } else { start(); }
 			} );
-			// Anhalten, solange die Maus darüber ist oder der Fokus darin liegt.
-			root.addEventListener( 'mouseenter', function () { hold = true; stop(); } );
-			root.addEventListener( 'mouseleave', function () { hold = false; start(); } );
-			root.addEventListener( 'focusin', function () { hold = true; stop(); } );
-			root.addEventListener( 'focusout', function ( e ) {
-				if ( ! root.contains( e.relatedTarget ) ) { hold = false; start(); }
+			// Nur bei Tastaturbedienung anhalten (Fokus mit Tab im Karussell) – ein Mausklick auf
+			// Pfeil oder Punkt soll das Weiterblättern nicht dauerhaft stoppen.
+			root.addEventListener( 'focusin', function ( e ) {
+				var kb = false;
+				try { kb = e.target.matches( ':focus-visible' ); } catch ( err ) {}
+				if ( kb ) { hold = true; stop(); }
 			} );
-			track.addEventListener( 'touchstart', function () { hold = true; stop(); }, { passive: true } );
+			root.addEventListener( 'focusout', function ( e ) {
+				if ( hold && ! root.contains( e.relatedTarget ) ) { hold = false; start(); }
+			} );
+			// Wischen am Handy: während der Berührung anhalten, danach normal weiter.
+			track.addEventListener( 'touchstart', stop, { passive: true } );
+			track.addEventListener( 'touchend', function () { start(); }, { passive: true } );
 			document.addEventListener( 'visibilitychange', function () { if ( document.hidden ) { stop(); } else { start(); } } );
 		}
 
