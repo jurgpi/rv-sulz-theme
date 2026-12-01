@@ -5,7 +5,7 @@
  * Categories: rv-sulz, featured, query
  * Keywords: hero, slider, aktuell, beiträge
  *
- * Großer neuester Beitrag links, die zwei nächsten rechts – automatisch aus den Beiträgen.
+ * Links ein Karussell mit mehreren Beiträgen (Kategorien im Customizer), rechts die zwei nächsten – automatisch aus den Beiträgen.
  *
  * @package rv-sulz
  */

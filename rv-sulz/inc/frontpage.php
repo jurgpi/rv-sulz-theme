@@ -33,6 +33,10 @@ function rv_sulz_cat_by_slug( $slug, $fallback ) {
 function rv_sulz_fp_defaults() {
 	return array(
 		'rv_fp_show_hero'   => true,
+		'rv_fp_slider_cats' => '',
+		'rv_fp_slider_count' => 5,
+		'rv_fp_slider_auto' => true,
+		'rv_fp_slider_speed' => 6,
 		'rv_fp_hero_cat'    => 0,
 		'rv_fp_show_news'   => true,
 		'rv_fp_col1_cat'    => rv_sulz_cat_by_slug( 'kunstrad', 3 ),
@@ -59,6 +63,45 @@ function rv_sulz_fp_defaults() {
 function rv_sulz_fp( $key ) {
 	$d = rv_sulz_fp_defaults();
 	return get_theme_mod( $key, isset( $d[ $key ] ) ? $d[ $key ] : null );
+}
+
+/**
+ * Kategorien des Karussells (leer = alle).
+ *
+ * @return int[]
+ */
+function rv_sulz_fp_slider_cats() {
+	return rv_sulz_sanitize_id_list_array( rv_sulz_fp( 'rv_fp_slider_cats' ) );
+}
+
+/**
+ * Kommagetrennte ID-Liste in Zahlen umwandeln.
+ *
+ * @param mixed $v Wert.
+ * @return int[]
+ */
+function rv_sulz_sanitize_id_list_array( $v ) {
+	$ids = is_array( $v ) ? $v : explode( ',', (string) $v );
+	return array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
+}
+
+/**
+ * Kommagetrennte ID-Liste bereinigen (für den Customizer).
+ *
+ * @param mixed $v Wert.
+ * @return string
+ */
+function rv_sulz_sanitize_id_list( $v ) {
+	return implode( ',', rv_sulz_sanitize_id_list_array( $v ) );
+}
+
+/**
+ * Anzahl der Karussell-Beiträge (1–10).
+ *
+ * @return int
+ */
+function rv_sulz_fp_slider_count() {
+	return min( 10, max( 1, (int) rv_sulz_fp( 'rv_fp_slider_count' ) ) );
 }
 
 /**
@@ -142,8 +185,34 @@ function rv_sulz_customize_register( $wp_customize ) {
 	};
 	$num = array( 'input_attrs' => array( 'min' => 1, 'max' => 12, 'step' => 1 ) );
 
-	$add( 'rv_fp_show_hero', __( 'Top-Beiträge (große Kacheln) anzeigen', 'rv-sulz' ), 'checkbox' );
-	$add( 'rv_fp_hero_cat', __( 'Top-Beiträge: Kategorie', 'rv-sulz' ), 'select', array( 'choices' => $cats ) );
+	$add( 'rv_fp_show_hero', __( 'Top-Beiträge (Karussell und Kacheln) anzeigen', 'rv-sulz' ), 'checkbox' );
+
+	// Karussell: mehrere Kategorien wählbar (keine gewählt = alle Kategorien).
+	if ( ! class_exists( 'RV_Sulz_Category_Checklist_Control' ) ) {
+		require_once get_template_directory() . '/inc/customize-category-checklist.php';
+	}
+	$wp_customize->add_setting(
+		'rv_fp_slider_cats',
+		array(
+			'default'           => $d['rv_fp_slider_cats'],
+			'sanitize_callback' => 'rv_sulz_sanitize_id_list',
+		)
+	);
+	$wp_customize->add_control(
+		new RV_Sulz_Category_Checklist_Control(
+			$wp_customize,
+			'rv_fp_slider_cats',
+			array(
+				'label'       => __( 'Karussell: Kategorien', 'rv-sulz' ),
+				'description' => __( 'Aus welchen Kategorien das große Karussell seine Beiträge holt. Nichts angehakt = alle Kategorien.', 'rv-sulz' ),
+				'section'     => 'rv_sulz_frontpage',
+			)
+		)
+	);
+	$add( 'rv_fp_slider_count', __( 'Karussell: Anzahl Beiträge', 'rv-sulz' ), 'number', array( 'input_attrs' => array( 'min' => 1, 'max' => 10, 'step' => 1 ) ) );
+	$add( 'rv_fp_slider_auto', __( 'Karussell: automatisch weiterblättern', 'rv-sulz' ), 'checkbox' );
+	$add( 'rv_fp_slider_speed', __( 'Karussell: Sekunden pro Beitrag', 'rv-sulz' ), 'number', array( 'input_attrs' => array( 'min' => 3, 'max' => 20, 'step' => 1 ) ) );
+	$add( 'rv_fp_hero_cat', __( 'Kleine Kacheln rechts: Kategorie', 'rv-sulz' ), 'select', array( 'choices' => $cats ) );
 
 	$add( 'rv_fp_show_news', __( 'News-Spalten anzeigen', 'rv-sulz' ), 'checkbox' );
 	$add( 'rv_fp_col1_cat', __( 'Linke Spalte: Kategorie', 'rv-sulz' ), 'select', array( 'choices' => $cats ) );
@@ -189,7 +258,7 @@ function rv_sulz_has_class( $attrs, $cls ) {
  * Abfrage eines Query-Blocks setzen.
  *
  * @param array $parsed_block Block.
- * @param int   $cat          Kategorie (0 = alle).
+ * @param mixed $cat          Kategorie-ID oder Liste von IDs (0/leer = alle).
  * @param int   $count        Anzahl.
  * @param int   $offset       Versatz.
  * @return array
@@ -198,8 +267,9 @@ function rv_sulz_set_query( $parsed_block, $cat, $count, $offset ) {
 	$q = isset( $parsed_block['attrs']['query'] ) ? $parsed_block['attrs']['query'] : array();
 	$q['perPage'] = max( 1, (int) $count );
 	$q['offset']  = max( 0, (int) $offset );
-	if ( $cat ) {
-		$q['taxQuery'] = array( 'category' => array( (int) $cat ) );
+	$cats         = rv_sulz_sanitize_id_list_array( $cat );
+	if ( $cats ) {
+		$q['taxQuery'] = array( 'category' => $cats );
 	} else {
 		unset( $q['taxQuery'] );
 	}
@@ -220,11 +290,15 @@ function rv_sulz_fp_query_data( $parsed_block ) {
 	$a        = $parsed_block['attrs'];
 	$hero_cat = (int) rv_sulz_fp( 'rv_fp_hero_cat' );
 
+	// Großes Karussell: mehrere Beiträge aus den gewählten Kategorien.
 	if ( rv_sulz_has_class( $a, 'rv-q-hero-main' ) ) {
-		return rv_sulz_set_query( $parsed_block, $hero_cat, 1, 0 );
+		return rv_sulz_set_query( $parsed_block, rv_sulz_fp_slider_cats(), rv_sulz_fp_slider_count(), 0 );
 	}
+	// Zwei kleine Kacheln rechts: die neuesten Beiträge, die nicht schon im Karussell laufen.
 	if ( rv_sulz_has_class( $a, 'rv-q-hero-side' ) ) {
-		return rv_sulz_set_query( $parsed_block, $hero_cat, 2, 1 );
+		$parsed_block = rv_sulz_set_query( $parsed_block, $hero_cat, 2, 0 );
+		$parsed_block['attrs']['query']['rvExclude'] = rv_sulz_fp_slider_ids();
+		return $parsed_block;
 	}
 	foreach ( array( 1, 2 ) as $n ) {
 		if ( rv_sulz_has_class( $a, "rv-q-col-$n" ) ) {
@@ -243,17 +317,58 @@ function rv_sulz_fp_query_data( $parsed_block ) {
 		return $parsed_block;
 	}
 	if ( rv_sulz_has_class( $a, 'rv-q-grid' ) ) {
-		$grid_cat = (int) rv_sulz_fp( 'rv_fp_grid_cat' );
-		// Gleiche Quelle wie die Top-Beiträge: die 3 dort gezeigten Beiträge überspringen.
-		$offset = ( rv_sulz_fp( 'rv_fp_show_hero' ) && $grid_cat === $hero_cat ) ? 3 : 0;
-		return rv_sulz_set_query( $parsed_block, $grid_cat, (int) rv_sulz_fp( 'rv_fp_grid_count' ), $offset );
+		// Beiträge, die oben schon im Karussell oder als Kachel stehen, überspringen.
+		$parsed_block = rv_sulz_set_query( $parsed_block, (int) rv_sulz_fp( 'rv_fp_grid_cat' ), (int) rv_sulz_fp( 'rv_fp_grid_count' ), 0 );
+		$parsed_block['attrs']['query']['rvExclude'] = rv_sulz_fp_hero_ids();
+		return $parsed_block;
 	}
 	return $parsed_block;
 }
 add_filter( 'render_block_data', 'rv_sulz_fp_query_data' );
 
 /**
- * IDs der Beiträge, die als Top-Kacheln erscheinen (gleiche Abfrage wie die Kacheln: die neuesten 3).
+ * Beitrags-IDs wie im Query-Block abfragen (neueste zuerst, ohne „oben halten“).
+ *
+ * @param int[] $cats    Kategorien (leer = alle).
+ * @param int   $count   Anzahl.
+ * @param int[] $exclude Auszuschließende IDs.
+ * @return int[]
+ */
+function rv_sulz_fp_post_ids( $cats, $count, $exclude = array() ) {
+	$args = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => $count,
+		'orderby'             => 'date',
+		'order'               => 'DESC',
+		'fields'              => 'ids',
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	);
+	if ( $cats ) {
+		$args['category__in'] = $cats;
+	}
+	if ( $exclude ) {
+		$args['post__not_in'] = $exclude;
+	}
+	return array_map( 'intval', get_posts( $args ) );
+}
+
+/**
+ * IDs der Beiträge im großen Karussell.
+ *
+ * @return int[]
+ */
+function rv_sulz_fp_slider_ids() {
+	static $ids = null;
+	if ( null === $ids ) {
+		$ids = rv_sulz_fp( 'rv_fp_show_hero' ) ? rv_sulz_fp_post_ids( rv_sulz_fp_slider_cats(), rv_sulz_fp_slider_count() ) : array();
+	}
+	return $ids;
+}
+
+/**
+ * IDs aller Beiträge im oberen Bereich (Karussell + zwei Kacheln rechts).
  *
  * @return int[]
  */
@@ -266,21 +381,9 @@ function rv_sulz_fp_hero_ids() {
 	if ( ! rv_sulz_fp( 'rv_fp_show_hero' ) ) {
 		return $ids;
 	}
-	$args = array(
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'posts_per_page'      => 3,
-		'orderby'             => 'date',
-		'order'               => 'DESC',
-		'fields'              => 'ids',
-		'ignore_sticky_posts' => true,
-		'no_found_rows'       => true,
-	);
-	$cat = (int) rv_sulz_fp( 'rv_fp_hero_cat' );
-	if ( $cat ) {
-		$args['cat'] = $cat;
-	}
-	$ids = array_map( 'intval', get_posts( $args ) );
+	$slider = rv_sulz_fp_slider_ids();
+	$side   = rv_sulz_fp_post_ids( rv_sulz_sanitize_id_list_array( rv_sulz_fp( 'rv_fp_hero_cat' ) ), 2, $slider );
+	$ids    = array_merge( $slider, $side );
 	return $ids;
 }
 
@@ -340,6 +443,20 @@ function rv_sulz_fp_render( $html, $block ) {
 		return $html;
 	}
 	$a = $block['attrs'];
+
+	// Großes Karussell: Einstellungen als Daten-Attribute, Skript nur hier laden.
+	if ( 'core/query' === $block['blockName'] && rv_sulz_has_class( $a, 'rv-q-hero-main' ) ) {
+		$auto  = rv_sulz_fp( 'rv_fp_slider_auto' ) ? '1' : '0';
+		$speed = min( 20, max( 3, (int) rv_sulz_fp( 'rv_fp_slider_speed' ) ) );
+		$html  = preg_replace(
+			'/<div\b/',
+			'<div data-rv-slider="1" data-rv-auto="' . $auto . '" data-rv-speed="' . $speed . '" role="region" aria-roledescription="Karussell" aria-label="' . esc_attr__( 'Aktuelle Beiträge', 'rv-sulz' ) . '"',
+			$html,
+			1
+		);
+		wp_enqueue_script( 'rv-sulz-hero-slider', get_template_directory_uri() . '/assets/js/hero-slider.js', array(), RV_SULZ_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		return $html;
+	}
 
 	if ( 'core/group' === $block['blockName'] ) {
 		$sections = array(

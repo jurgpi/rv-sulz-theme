@@ -8,6 +8,19 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.14.0] – 2026-12-01
+### Neu
+- Startseite: Die große Top-Kachel ist jetzt ein **Karussell** mit mehreren Beiträgen – wischen am Handy,
+  Pfeile und Punkte am Computer, Pfeiltasten per Tastatur, automatisches Weiterblättern mit Pause-Knopf
+  (hält an, solange Maus oder Fokus darauf liegen; bei „Bewegung reduzieren“ im System aus).
+- Customizer → Startseite: Karussell-Kategorien per Häkchen (mehrere wählbar, keine = alle),
+  Anzahl Beiträge (1–10), automatisch weiterblättern ein/aus, Sekunden pro Beitrag.
+### Geändert
+- Die zwei kleinen Kacheln rechts zeigen die neuesten Beiträge, die nicht schon im Karussell laufen;
+  ihre Kategorie heißt jetzt „Kleine Kacheln rechts“. News-Spalten und Raster überspringen alle Beiträge
+  aus dem oberen Bereich.
+- Ladezeit: Nur das erste Karussell-Bild lädt sofort, die weiteren erst bei Bedarf.
+
 ## [1.13.2] – 2026-11-24
 ### Behoben
 - Trainingszeiten: Ist nur eine Sparte eingetragen, nimmt ihre Karte die halbe Breite statt der ganzen

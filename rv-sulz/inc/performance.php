@@ -25,14 +25,17 @@ function rv_sulz_perf_hero_image( $html, $block ) {
 	if ( 'core/cover' !== $block['blockName'] || empty( $block['attrs']['className'] ) || ! rv_sulz_has_class( $block['attrs'], 'rv-tile--big' ) ) {
 		return $html;
 	}
+	// Nur das erste Bild im Karussell ist sofort sichtbar – die weiteren dürfen später laden.
+	static $n = 0;
+	$first    = 0 === $n++;
 	return preg_replace_callback(
 		'#<img\b[^>]*>#',
-		function ( $m ) {
-			$img = preg_replace( '#\sloading=(["\'])lazy\1#', '', $m[0] );
+		function ( $m ) use ( $first ) {
+			$img = preg_replace( '#\sloading=(["\'])[^"\']*\1#', '', $m[0] );
 			$img = preg_replace( '#\sfetchpriority=(["\'])[^"\']*\1#', '', $img );
 			// Breite der Kachel: am Handy fast volle Breite, am Desktop ca. 64 % von 1240 px.
 			$img = preg_replace( '#\ssizes=(["\'])[^"\']*\1#', ' sizes="(max-width: 781px) 100vw, 800px"', $img );
-			return str_replace( '<img', '<img fetchpriority="high" loading="eager"', $img );
+			return str_replace( '<img', $first ? '<img fetchpriority="high" loading="eager"' : '<img loading="lazy" decoding="async"', $img );
 		},
 		$html,
 		1

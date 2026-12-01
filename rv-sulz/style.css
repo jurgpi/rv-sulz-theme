@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.13.2
+Version: 1.14.0
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -739,3 +739,58 @@ html.rv-dark .rv-consent__title { color: #fff; }
 
 /* Dunkelmodus: Absenden-Knopf hebt sich mit hellem Rand vom dunklen Hintergrund ab */
 html.rv-dark .wpcf7 .wpcf7-submit, html.rv-dark .rv-consent__btn { box-shadow: 0 0 0 1px rgba(143, 179, 242, .55); }
+
+/* =========================================================
+   Startseite: großes Karussell (Top-Beiträge)
+   Die Beitragsliste wird zur waagrechten, einrastenden Leiste – wischen geht auch ohne Skript.
+   Pfeile, Punkte und Pause ergänzt assets/js/hero-slider.js.
+   ========================================================= */
+.rv-q-hero-main { position: relative; }
+.rv-q-hero-main > .wp-block-post-template {
+	position: relative; display: flex; gap: 1rem; margin: 0; padding: 0; list-style: none;
+	overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+	scrollbar-width: none; border-radius: 18px;
+}
+.rv-q-hero-main > .wp-block-post-template::-webkit-scrollbar { display: none; }
+.rv-q-hero-main > .wp-block-post-template > li { flex: 0 0 100%; min-width: 0; margin: 0 !important; scroll-snap-align: start; scroll-snap-stop: always; }
+.rv-q-hero-main .rv-tile--big { height: 100%; }
+
+.rv-slider__bar {
+	position: absolute; top: 1rem; right: 1rem; z-index: 5;
+	display: flex; align-items: center; gap: .25rem; padding: .25rem;
+	border-radius: 999px; background: rgba(12, 30, 68, .62);
+	backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.rv-slider__btn {
+	display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+	border: 0; border-radius: 999px; background: transparent; color: #fff; cursor: pointer;
+	transition: background-color .15s ease;
+}
+.rv-slider__btn:hover { background: rgba(255, 255, 255, .16); }
+.rv-slider__dots { display: flex; align-items: center; }
+.rv-slider__dot {
+	position: relative; width: 22px; height: 36px; padding: 0; border: 0; background: transparent; cursor: pointer;
+}
+.rv-slider__dot::before {
+	content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+	border-radius: 999px; background: rgba(255, 255, 255, .5); transition: width .25s ease, margin .25s ease, background-color .25s ease;
+}
+.rv-slider__dot:hover::before { background: rgba(255, 255, 255, .85); }
+.rv-slider__dot[aria-current="true"]::before { width: 18px; margin-left: -9px; background: #fff; }
+.rv-slider__btn:focus-visible, .rv-slider__dot:focus-visible { outline: 3px solid var(--wp--preset--color--himmel); outline-offset: 1px; }
+
+@media (max-width: 781px) {
+	.rv-slider__bar { top: .75rem; right: .75rem; }
+}
+@media (pointer: coarse) {
+	.rv-slider__btn { width: 44px; height: 44px; }
+	.rv-slider__dot { width: 26px; height: 44px; }
+	/* Am Handy wird gewischt – die Pfeile entfallen, Punkte und Pause bleiben */
+	.rv-slider__prev, .rv-slider__next { display: none; }
+	.rv-slider__bar { padding: 0 .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.rv-q-hero-main > .wp-block-post-template { scroll-behavior: auto; }
+	.rv-slider__dot::before { transition: none; }
+}
