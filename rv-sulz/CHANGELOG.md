@@ -8,6 +8,11 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.14.5] – 2026-12-02
+### Geändert
+- Startseite, Block „Mitmachen“: Knopf „Trainingszeiten ansehen“ entfernt – die Trainingszeiten stehen
+  direkt darunter.
+
 ## [1.14.4] – 2026-12-02
 ### Geändert
 - Einheitliche Sparten-Bezeichnung „Kunstrad“ statt „Kunstradfahren“: Text im Fußbereich

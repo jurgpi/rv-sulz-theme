@@ -280,9 +280,7 @@ function rv_sulz_mm_render_start() {
 	if ( $btn_label && $btn_url ) {
 		$html .= '<a class="rv-mm-btn rv-mm-btn--p" href="' . esc_url( $btn_url ) . '">' . esc_html( $btn_label ) . ' ' . rv_sulz_mm_arrow() . '</a>';
 	}
-	if ( rv_sulz_mm_has_training() ) {
-		$html .= '<a class="rv-mm-btn rv-mm-btn--s" href="#training">' . esc_html__( 'Trainingszeiten ansehen', 'rv-sulz' ) . '</a>';
-	}
+	// Kein Knopf „Trainingszeiten ansehen“: die Trainingszeiten stehen direkt darunter.
 	$html .= '</div></div>';
 
 	$steps = '';
