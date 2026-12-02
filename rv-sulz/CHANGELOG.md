@@ -8,6 +8,11 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.14.6] – 2026-12-02
+### Neu
+- Eigene Abzeichen-Farbe für die Kategorie „Ankündigungen“ (Slug `ankuendigungen`): Weinrot #A3123A,
+  weiße Schrift 7,8:1 – auf Kacheln, Karten, Beitragskopf und im Archiv (Filter und Karten).
+
 ## [1.14.5] – 2026-12-02
 ### Geändert
 - Startseite, Block „Mitmachen“: Knopf „Trainingszeiten ansehen“ entfernt – die Trainingszeiten stehen

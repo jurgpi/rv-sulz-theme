@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.14.5
+Version: 1.14.6
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -170,6 +170,7 @@ html { scroll-behavior: smooth; }
 	--rv-sparte-kunstrad: #1E6B43;
 	--rv-sparte-radball: #1F4D9A;
 	--rv-sparte-veranstaltung: #9A5410;
+	--rv-sparte-ankuendigungen: #A3123A;
 	--rv-sparte-allgemein: #5A6478;
 }
 .taxonomy-category.wp-block-post-terms { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
@@ -184,6 +185,7 @@ html { scroll-behavior: smooth; }
 .taxonomy-category a[href*="/kunstrad/"] { --rv-sparte: var(--rv-sparte-kunstrad); }
 .taxonomy-category a[href*="/radball/"] { --rv-sparte: var(--rv-sparte-radball); }
 .taxonomy-category a[href*="/veranstaltung/"] { --rv-sparte: var(--rv-sparte-veranstaltung); }
+.taxonomy-category a[href*="/ankuendigungen/"] { --rv-sparte: var(--rv-sparte-ankuendigungen); }
 .taxonomy-category a[href*="/allgemein/"] { --rv-sparte: var(--rv-sparte-allgemein); }
 html.rv-dark main .taxonomy-category.wp-block-post-terms a { color: #fff !important; }
 /* Datum in Karten immer in eigener Zeile unter den Abzeichen (egal ob 1 oder 2 Abzeichen) */

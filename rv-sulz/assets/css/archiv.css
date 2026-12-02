@@ -63,6 +63,7 @@
 .rv-chip--kunstrad { --rv-chip: var(--rv-sparte-kunstrad, #1E6B43); }
 .rv-chip--radball { --rv-chip: var(--rv-sparte-radball, #1F4D9A); }
 .rv-chip--veranstaltung { --rv-chip: var(--rv-sparte-veranstaltung, #9A5410); }
+.rv-chip--ankuendigungen { --rv-chip: var(--rv-sparte-ankuendigungen, #A3123A); }
 .rv-chip--allgemein { --rv-chip: var(--rv-sparte-allgemein, #5A6478); }
 .rv-chip:hover { border-color: var(--rv-a-blue); transform: translateY(-1px); }
 .rv-chip.is-active { background: var(--rv-a-blue); border-color: var(--rv-a-blue); color: #fff !important; }
@@ -130,6 +131,7 @@
 }
 .rv-acard__sparte--kunstrad { background: var(--rv-sparte-kunstrad, #1E6B43); }
 .rv-acard__sparte--veranstaltung { background: var(--rv-sparte-veranstaltung, #9A5410); }
+.rv-acard__sparte--ankuendigungen { background: var(--rv-sparte-ankuendigungen, #A3123A); }
 .rv-acard__sparte--allgemein { background: var(--rv-sparte-allgemein, #5A6478); }
 .rv-acard__titel {
 	margin: 0; font-size: var(--rv-type-title); line-height: 1.2;
