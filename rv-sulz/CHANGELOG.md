@@ -8,6 +8,13 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.15.0] – 2026-12-02
+### Neu
+- Startseite: Die zwei kleinen Kacheln rechts neben dem Karussell zeigen zuerst die neuesten Beiträge der
+  gewählten Kategorie (Customizer → Startseite → „Kleine Kacheln rechts: Kategorie“, z. B. Ankündigungen).
+  Gibt es weniger als zwei, wird mit den neuesten anderen Beiträgen aufgefüllt – rechts bleibt nie eine Lücke.
+  Diese Beiträge laufen nicht zusätzlich im Karussell mit.
+
 ## [1.14.6] – 2026-12-02
 ### Neu
 - Eigene Abzeichen-Farbe für die Kategorie „Ankündigungen“ (Slug `ankuendigungen`): Weinrot #A3123A,
