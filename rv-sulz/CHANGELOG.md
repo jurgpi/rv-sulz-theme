@@ -8,6 +8,11 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.14.4] – 2026-12-02
+### Geändert
+- Einheitliche Sparten-Bezeichnung „Kunstrad“ statt „Kunstradfahren“: Text im Fußbereich
+  („Kunstrad und Radball in Sulz, Vorarlberg – seit 1924 …“) und Muster „Vorstand“.
+
 ## [1.14.3] – 2026-12-02
 ### Geändert
 - Schnuppertraining hat eine eigene Seite (/schnuppertraining/), /kontakt/ ist die allgemeine Nachricht an

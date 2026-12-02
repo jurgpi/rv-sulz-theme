@@ -63,7 +63,7 @@ $rv_card( 'Schriftführer', 'Name Schriftführer', 'Protokolle, Schriftverkehr u
 <!-- wp:group {"className":"rv-board-grid","layout":{"type":"grid","minimumColumnWidth":"14rem"},"style":{"spacing":{"blockGap":"1.25rem"}}} -->
 <div class="wp-block-group rv-board-grid">
 <?php
-$rv_card( 'Sportwart Kunstrad', 'Name Sportwart', 'Training, Wettkämpfe und Nachwuchs im Kunstradfahren.', 'is-kunstrad' );
+$rv_card( 'Sportwart Kunstrad', 'Name Sportwart', 'Training, Wettkämpfe und Nachwuchs im Kunstrad.', 'is-kunstrad' );
 $rv_card( 'Sportwart Radball', 'Name Sportwart', 'Mannschaften, Spielbetrieb und Turniere im Radball.', 'is-radball' );
 $rv_card( 'Jugendwart', 'Name Jugendwart', 'Ansprechperson für Kinder, Jugendliche und Eltern.' );
 ?>
