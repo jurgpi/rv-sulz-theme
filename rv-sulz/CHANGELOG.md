@@ -8,6 +8,12 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.14.3] – 2026-12-02
+### Geändert
+- Schnuppertraining hat eine eigene Seite (/schnuppertraining/), /kontakt/ ist die allgemeine Nachricht an
+  den Verein. Vorgabe für den Knopf „Schnuppertraining anfragen“ (Mitmachen-Block) und das Muster
+  „Mitmachen“ zeigen jetzt auf /schnuppertraining/.
+
 ## [1.14.2] – 2026-12-01
 ### Geändert
 - Karussell am Handy: Beim letzten Beitrag weiterwischen springt zurück zum ersten, beim ersten

@@ -25,7 +25,7 @@
 		<!-- wp:buttons -->
 		<div class="wp-block-buttons">
 			<!-- wp:button {"className":"is-style-rv-hell"} -->
-			<div class="wp-block-button is-style-rv-hell"><a class="wp-block-button__link wp-element-button" href="/kontakt/">Schnuppertraining anfragen</a></div>
+			<div class="wp-block-button is-style-rv-hell"><a class="wp-block-button__link wp-element-button" href="/schnuppertraining/">Schnuppertraining anfragen</a></div>
 			<!-- /wp:button -->
 			<!-- wp:button {"className":"is-style-outline","style":{"color":{"text":"#ffffff"},"border":{"color":"#ffffff80","width":"2px"}}} -->
 			<div class="wp-block-button is-style-outline"><a class="wp-block-button__link has-text-color has-border-color wp-element-button" href="/termine/" style="border-color:#ffffff80;border-width:2px;color:#ffffff">Termine</a></div>

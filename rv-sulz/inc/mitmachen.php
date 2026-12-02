@@ -24,7 +24,7 @@ function rv_sulz_mm_defaults() {
 		'rv_mm_title'        => 'Probier’s aus – das erste Training ist gratis.',
 		'rv_mm_text'         => 'Kunstrad oder Radball, für Kinder und Jugendliche: Komm in die Halle, wir stellen das Rad und zeigen dir die ersten Tricks.',
 		'rv_mm_btn_label'    => 'Schnuppertraining anfragen',
-		'rv_mm_btn_url'      => '/kontakt/',
+		'rv_mm_btn_url'      => '/schnuppertraining/',
 		'rv_mm_step1_title'  => 'Anfragen',
 		'rv_mm_step1_text'   => 'Kurze Nachricht mit Alter und Sparte – wir melden uns.',
 		'rv_mm_step2_title'  => 'Vorbeikommen',
