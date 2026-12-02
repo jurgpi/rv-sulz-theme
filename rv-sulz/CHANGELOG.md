@@ -8,6 +8,12 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.16.2] – 2026-12-02
+### Behoben
+- Formular-Mails landeten im Spam: Der technische Umschlag-Absender (Return-Path) war der Server-Benutzer
+  statt der Absenderadresse. Jetzt gleich dem Absender, sofern dieser @rv-sulz.at ist (inc/mail.php) –
+  damit greift der SPF-Eintrag der Domain. Ein SMTP-Plugin, das selbst einen Absender setzt, hat Vorrang.
+
 ## [1.16.1] – 2026-12-02
 ### Neu
 - Tabellen (Block „Tabelle“) im Theme-Design: Kopfzeile im Vereinsblau mit Barlow-Großbuchstaben,
