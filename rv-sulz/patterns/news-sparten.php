@@ -1,17 +1,17 @@
 <?php
 /**
- * Title: News nach Sparte (zwei Kategorien)
+ * Title: News nach Sparte (drei Kategorien)
  * Slug: rv-sulz/news-sparten
  * Categories: rv-sulz, query
  * Keywords: news, kunstrad, radball, beiträge
  *
- * Zwei Spalten mit den neuesten Beiträgen zweier Kategorien.
- * Auswahl unter Design → Customizer → Startseite (Vorgabe: Kunstrad | Radball).
+ * Drei Spalten mit den neuesten Beiträgen dreier Kategorien.
+ * Auswahl unter Design → Customizer → Startseite (Vorgabe: Kunstrad | Radball | Verein aktuell = Allgemein).
  *
  * @package rv-sulz
  */
 
-$rv_cols = array( 1 => 21, 2 => 22 );
+$rv_cols = array( 1 => 21, 2 => 22, 3 => 23 );
 ?>
 <!-- wp:group {"align":"full","className":"rv-sec-news","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"},"margin":{"top":"0"}}},"layout":{"type":"constrained","contentSize":"1240px"}} -->
 <div class="wp-block-group alignfull rv-sec-news" style="margin-top:0;padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)">
@@ -23,8 +23,8 @@ $rv_cols = array( 1 => 21, 2 => 22 );
 		$rv_count = max( 1, (int) rv_sulz_fp( "rv_fp_col{$rv_n}_count" ) );
 		$rv_tax   = $rv_cat ? ',"taxQuery":{"category":[' . $rv_cat . ']}' : '';
 		?>
-		<!-- wp:column -->
-		<div class="wp-block-column">
+		<!-- wp:column {"className":"rv-col-<?php echo (int) $rv_n; ?>"} -->
+		<div class="wp-block-column rv-col-<?php echo (int) $rv_n; ?>">
 			<!-- wp:group {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}},"border":{"bottom":{"color":"var:preset|color|enzian","width":"3px"}}},"layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between","verticalAlignment":"bottom"}} -->
 			<div class="wp-block-group" style="border-bottom-color:var(--wp--preset--color--enzian);border-bottom-width:3px;margin-bottom:var(--wp--preset--spacing--40)">
 				<!-- wp:heading {"className":"rv-h-col-<?php echo (int) $rv_n; ?>","fontSize":"x-large"} -->

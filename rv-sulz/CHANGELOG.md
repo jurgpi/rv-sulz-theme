@@ -8,6 +8,15 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.16.0] – 2026-12-02
+### Neu
+- Startseite: dritte News-Spalte „Verein aktuell“ neben Kunstrad und Radball (Vorgabe: Kategorie Allgemein,
+  4 Beiträge). Customizer → Startseite: ein-/ausblenden, Kategorie, Überschrift, Anzahl.
+### Geändert
+- Jeder Beitrag erscheint auf der Startseite nur noch einmal: Eine Spalte überspringt Beiträge, die schon in
+  einer Spalte links davon stehen (z. B. Beitrag in Kunstrad + Allgemein nur unter Kunstrad).
+- Bei drei Spalten auf mittleren Bildschirmbreiten kleinere Vorschaubilder.
+
 ## [1.15.0] – 2026-12-02
 ### Neu
 - Startseite: Die zwei kleinen Kacheln rechts neben dem Karussell zeigen zuerst die neuesten Beiträge der

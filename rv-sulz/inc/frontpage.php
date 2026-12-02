@@ -45,6 +45,10 @@ function rv_sulz_fp_defaults() {
 		'rv_fp_col2_cat'    => rv_sulz_cat_by_slug( 'radball', 4 ),
 		'rv_fp_col2_title'  => '',
 		'rv_fp_col2_count'  => 4,
+		'rv_fp_show_col3'   => true,
+		'rv_fp_col3_cat'    => rv_sulz_cat_by_slug( 'allgemein', 1 ),
+		'rv_fp_col3_title'  => 'Verein aktuell',
+		'rv_fp_col3_count'  => 4,
 		'rv_fp_show_band'   => true,
 		'rv_fp_show_grid'   => true,
 		'rv_fp_grid_title'  => 'Neuigkeiten',
@@ -229,6 +233,10 @@ function rv_sulz_customize_register( $wp_customize ) {
 	$add( 'rv_fp_col2_cat', __( 'Rechte Spalte: Kategorie', 'rv-sulz' ), 'select', array( 'choices' => $cats ) );
 	$add( 'rv_fp_col2_title', __( 'Rechte Spalte: Überschrift (leer = „Kategorie aktuell“)', 'rv-sulz' ), 'text' );
 	$add( 'rv_fp_col2_count', __( 'Rechte Spalte: Anzahl Beiträge', 'rv-sulz' ), 'number', $num );
+	$add( 'rv_fp_show_col3', __( 'Dritte Spalte („Verein aktuell“) anzeigen', 'rv-sulz' ), 'checkbox' );
+	$add( 'rv_fp_col3_cat', __( 'Dritte Spalte: Kategorie', 'rv-sulz' ), 'select', array( 'choices' => $cats ) );
+	$add( 'rv_fp_col3_title', __( 'Dritte Spalte: Überschrift (leer = „Kategorie aktuell“)', 'rv-sulz' ), 'text' );
+	$add( 'rv_fp_col3_count', __( 'Dritte Spalte: Anzahl Beiträge', 'rv-sulz' ), 'number', $num );
 
 	$add( 'rv_fp_show_band', __( 'Blaues Sparten-Band anzeigen', 'rv-sulz' ), 'checkbox' );
 
@@ -310,11 +318,11 @@ function rv_sulz_fp_query_data( $parsed_block ) {
 		$parsed_block['attrs']['query']['rvInclude'] = rv_sulz_fp_side_ids();
 		return $parsed_block;
 	}
-	foreach ( array( 1, 2 ) as $n ) {
+	foreach ( array( 1, 2, 3 ) as $n ) {
 		if ( rv_sulz_has_class( $a, "rv-q-col-$n" ) ) {
 			$parsed_block = rv_sulz_set_query( $parsed_block, (int) rv_sulz_fp( "rv_fp_col{$n}_cat" ), (int) rv_sulz_fp( "rv_fp_col{$n}_count" ), 0 );
-			// Beiträge, die oben schon als Top-Kachel stehen, nicht noch einmal zeigen.
-			$parsed_block['attrs']['query']['rvExclude'] = rv_sulz_fp_hero_ids();
+			// Beiträge, die oben oder in einer Spalte links davon schon stehen, nicht noch einmal zeigen.
+			$parsed_block['attrs']['query']['rvExclude'] = rv_sulz_fp_col_exclude( $n );
 			return $parsed_block;
 		}
 	}
@@ -434,6 +442,34 @@ function rv_sulz_fp_hero_ids() {
 }
 
 /**
+ * Auszuschließende Beiträge für News-Spalte $n: alles aus dem oberen Bereich
+ * plus die Beiträge der Spalten links davon (ein Beitrag in Radball + Allgemein erscheint nur einmal).
+ *
+ * @param int $n Spalte 1–3.
+ * @return int[]
+ */
+function rv_sulz_fp_col_exclude( $n ) {
+	static $cache = array();
+	if ( isset( $cache[ $n ] ) ) {
+		return $cache[ $n ];
+	}
+	$ex = rv_sulz_fp_hero_ids();
+	for ( $k = 1; $k < $n; $k++ ) {
+		if ( 3 === $k && ! rv_sulz_fp( 'rv_fp_show_col3' ) ) {
+			continue;
+		}
+		$ids = rv_sulz_fp_post_ids(
+			rv_sulz_sanitize_id_list_array( rv_sulz_fp( "rv_fp_col{$k}_cat" ) ),
+			max( 1, (int) rv_sulz_fp( "rv_fp_col{$k}_count" ) ),
+			rv_sulz_fp_col_exclude( $k )
+		);
+		$ex = array_merge( $ex, $ids );
+	}
+	$cache[ $n ] = array_values( array_unique( $ex ) );
+	return $cache[ $n ];
+}
+
+/**
  * Ausschlussliste (rvExclude) aus dem Block-Kontext in die Abfrage übernehmen.
  *
  * @param array    $query Abfrage-Argumente.
@@ -513,6 +549,11 @@ function rv_sulz_fp_render( $html, $block ) {
 		return $html;
 	}
 
+	// Dritte News-Spalte ausblenden, wenn im Customizer abgewählt.
+	if ( 'core/column' === $block['blockName'] && rv_sulz_has_class( $a, 'rv-col-3' ) && ! rv_sulz_fp( 'rv_fp_show_col3' ) ) {
+		return '';
+	}
+
 	if ( 'core/group' === $block['blockName'] ) {
 		$sections = array(
 			'rv-sec-hero' => 'rv_fp_show_hero',
@@ -535,6 +576,8 @@ function rv_sulz_fp_render( $html, $block ) {
 			$text = rv_sulz_fp_col_title( 1 );
 		} elseif ( rv_sulz_has_class( $a, 'rv-h-col-2' ) ) {
 			$text = rv_sulz_fp_col_title( 2 );
+		} elseif ( rv_sulz_has_class( $a, 'rv-h-col-3' ) ) {
+			$text = rv_sulz_fp_col_title( 3 );
 		} elseif ( rv_sulz_has_class( $a, 'rv-h-grid' ) ) {
 			$text = trim( (string) rv_sulz_fp( 'rv_fp_grid_title' ) );
 			$text = '' === $text ? null : $text;
@@ -546,7 +589,7 @@ function rv_sulz_fp_render( $html, $block ) {
 	}
 
 	if ( 'core/paragraph' === $block['blockName'] ) {
-		foreach ( array( 1, 2 ) as $n ) {
+		foreach ( array( 1, 2, 3 ) as $n ) {
 			if ( rv_sulz_has_class( $a, "rv-l-col-$n" ) ) {
 				$url  = esc_url( rv_sulz_fp_col_link( $n ) );
 				$html = preg_replace( '/href="[^"]*"/', 'href="' . str_replace( array( '\\', '$' ), array( '\\\\', '\\$' ), $url ) . '"', $html, 1 );

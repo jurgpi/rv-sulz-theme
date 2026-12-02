@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.15.0
+Version: 1.16.0
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -797,4 +797,9 @@ html.rv-dark .wpcf7 .wpcf7-submit, html.rv-dark .rv-consent__btn { box-shadow: 0
 @media (prefers-reduced-motion: reduce) {
 	.rv-q-hero-main > .wp-block-post-template { scroll-behavior: auto; }
 	.rv-slider__dot::before { transition: none; }
+}
+
+/* News-Spalten: bei drei Spalten auf mittleren Breiten kleinere Vorschaubilder, damit der Titel Platz hat */
+@media (min-width: 782px) and (max-width: 1180px) {
+	.rv-sec-news .rv-row .wp-block-post-featured-image { width: 84px !important; height: 64px !important; }
 }
