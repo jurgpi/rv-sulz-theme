@@ -8,6 +8,12 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.16.1] – 2026-12-02
+### Neu
+- Tabellen (Block „Tabelle“) im Theme-Design: Kopfzeile im Vereinsblau mit Barlow-Großbuchstaben,
+  ruhige Zeilenstreifen, abgerundeter Rahmen, am Handy waagrecht scrollbar. Im Dunkelmodus nachtblaue
+  Kopfzeile mit hellblauer Linie, dezente Streifen, helle Schrift. Gewinnt auch gegen älteres Zusatz-CSS.
+
 ## [1.16.0] – 2026-12-02
 ### Neu
 - Startseite: dritte News-Spalte „Verein aktuell“ neben Kunstrad und Radball (Vorgabe: Kategorie Allgemein,
