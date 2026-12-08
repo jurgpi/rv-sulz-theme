@@ -66,6 +66,9 @@ Block-Theme für den RV Enzian Sulz (Kunstrad & Radball). Benötigt WordPress 6.
   darunter Karten für Funktionäre und sportliche Leitung (Foto per Klick auf den Bild-Platzhalter, leer =
   Personen-Symbol), Kassaprüfer als Namens-Chips, unten Mitmach-Aufruf. Karten per Duplizieren ergänzen,
   nicht benötigte löschen; „Kontakt aufnehmen“ verlinkt auf /kontakt/ (bei Bedarf anpassen).
+* Sponsoren: Logos in eine Gruppe legen und der Gruppe unter Erweitert → Zusätzliche CSS-Klasse(n)
+  „rv-sponsors“ geben → gleich große Logo-Karten. Logos mit viel weißem Rand vorher in WordPress
+  zuschneiden (Bild anklicken → Zuschneiden), sonst wirken sie kleiner.
 * Chronik: Der eigene HTML-Block der Chronik-Seite (Klasse "rvc") wird automatisch im Theme-Design
   gezeigt (assets/css/chronik.css). Inhalt bleibt im Block und wird dort gepflegt.
 * Schriften (Inter, Barlow Condensed) sind lokal eingebunden – keine Verbindung zu Google (DSGVO).

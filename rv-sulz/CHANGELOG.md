@@ -8,6 +8,13 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.18.0] – 2026-12-08
+### Neu
+- Sponsoren-Raster: Gruppe mit der Klasse `rv-sponsors` zeigt Logos in gleich großen weißen Karten
+  (Desktop automatisch mehrere Spalten, Handy 2 Spalten). Logos werden in Höhe und Breite begrenzt,
+  damit breite und kompakte Logos ähnlich groß wirken; im Dunkelmodus bleibt der Kartengrund weiß.
+  Ersetzt die alte, ungenutzte Graustufen-Regel.
+
 ## [1.17.0] – 2026-12-08
 ### Neu
 - Suche im Handy-Menü: Beim Öffnen des Menüs steht oben ein großes Suchfeld (48 px hoch,

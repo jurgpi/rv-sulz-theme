@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.17.0
+Version: 1.18.0
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -122,14 +122,43 @@ html { scroll-behavior: smooth; }
 	font-weight: 600;
 }
 
-/* Sponsoren */
-.rv-sponsors .wp-block-image img {
-	filter: grayscale(1);
-	opacity: .75;
-	transition: filter .3s ease, opacity .3s ease;
-	max-height: 64px; width: auto; object-fit: contain;
+/* Sponsoren: Logo-Raster (Gruppe mit Klasse rv-sponsors, darin Bild-Blöcke).
+   Jedes Logo sitzt in einer gleich großen weißen Karte; begrenzt in Höhe UND Breite,
+   damit breite und kompakte Logos optisch ähnlich groß wirken. */
+.rv-sponsors {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	gap: 1.25rem !important;
 }
-.rv-sponsors .wp-block-image img:hover { filter: none; opacity: 1; }
+.rv-sponsors > * { margin: 0 !important; }
+.rv-sponsors .wp-block-image {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 9.5rem;
+	padding: 1.5rem;
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: var(--wp--preset--shadow--soft, 0 6px 20px rgba(20,33,61,.07));
+	transition: transform .3s ease, box-shadow .3s ease;
+}
+.rv-sponsors .wp-block-image:hover { transform: translateY(-4px); box-shadow: var(--wp--preset--shadow--lift, 0 16px 34px rgba(20,33,61,.14)); }
+.rv-sponsors .wp-block-image a { display: contents; }
+.rv-sponsors .wp-block-image img {
+	width: auto !important;
+	height: auto !important;
+	max-width: 78%;
+	max-height: 4.75rem;
+	object-fit: contain;
+}
+/* Logos brauchen weißen Grund: Karte bleibt im Dunkelmodus hell, nur der Rand wird dunkel */
+html.rv-dark .rv-sponsors .wp-block-image { border-color: #26385F; box-shadow: none; }
+@media (max-width: 600px) {
+	.rv-sponsors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem !important; }
+	.rv-sponsors .wp-block-image { height: 6.5rem; padding: .9rem; border-radius: 14px; }
+	.rv-sponsors .wp-block-image img { max-width: 88%; max-height: 3.4rem; }
+}
 
 /* Diagonaler Abschluss für Bänder */
 .rv-slant { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), 0 100%); padding-bottom: calc(var(--wp--preset--spacing--70) + 40px) !important; }
