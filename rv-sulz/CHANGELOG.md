@@ -8,6 +8,16 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.18.1] – 2026-12-08
+### Neu
+- 
+### Behoben
+- 
+
+## [1.18.1] – 2026-12-08
+### Behoben
+- Sponsoren-Raster: Logos werden nicht mehr abgerundet; bei Logos, die bis zum Bildrand reichen (z. B. immo 7), fehlten sonst die Ecken.
+
 ## [1.18.0] – 2026-12-08
 ### Neu
 - Sponsoren-Raster: Gruppe mit der Klasse `rv-sponsors` zeigt Logos in gleich großen weißen Karten
