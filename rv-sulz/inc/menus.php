@@ -267,3 +267,52 @@ function rv_sulz_swap_menu_blocks( $parsed_block ) {
 	return $parsed_block;
 }
 add_filter( 'render_block_data', 'rv_sulz_swap_menu_blocks' );
+
+/**
+ * Handy-Menü: Suchfeld als erstes Element im Hauptmenü (sichtbar nur im aufgeklappten Overlay,
+ * am Desktop per CSS ausgeblendet – dort gibt es die Lupe im Kopfbereich).
+ *
+ * @param array $parsed_block Block-Daten.
+ * @return array
+ */
+function rv_sulz_nav_search_block( $parsed_block ) {
+	if ( 'core/navigation' !== ( $parsed_block['blockName'] ?? '' ) ) {
+		return $parsed_block;
+	}
+	$class = ' ' . ( $parsed_block['attrs']['className'] ?? '' ) . ' ';
+	if ( false === strpos( $class, ' rv-nav-primary ' ) ) {
+		return $parsed_block;
+	}
+	$inner = $parsed_block['innerBlocks'] ?? array();
+	foreach ( $inner as $block ) {
+		if ( 'core/search' === ( $block['blockName'] ?? '' ) ) {
+			return $parsed_block;
+		}
+	}
+	// Ohne innere Blöcke (Menü per "ref") nichts anfassen, sonst ginge das Menü verloren.
+	if ( ! $inner ) {
+		return $parsed_block;
+	}
+	array_unshift(
+		$inner,
+		array(
+			'blockName'    => 'core/search',
+			'attrs'        => array(
+				'label'          => __( 'Suche', 'rv-sulz' ),
+				'showLabel'      => false,
+				'placeholder'    => __( 'Website durchsuchen …', 'rv-sulz' ),
+				'buttonText'     => __( 'Suchen', 'rv-sulz' ),
+				'buttonPosition' => 'button-inside',
+				'buttonUseIcon'  => true,
+				'className'      => 'rv-nav-search',
+			),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		)
+	);
+	$parsed_block['innerBlocks']  = $inner;
+	$parsed_block['innerContent'] = array_merge( array( null ), $parsed_block['innerContent'] ?? array_fill( 0, count( $inner ) - 1, null ) );
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'rv_sulz_nav_search_block', 20 );

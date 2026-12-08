@@ -8,6 +8,15 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.17.0] – 2026-12-08
+### Neu
+- Suche im Handy-Menü: Beim Öffnen des Menüs steht oben ein großes Suchfeld (48 px hoch,
+  16 px Schrift ohne iPhone-Zoom, passt zu hell/dunkel). Wird automatisch ins Hauptmenü
+  eingefügt (inc/menus.php), am Desktop bleibt die Lupe im Kopfbereich.
+### Behoben
+- Desktop: Die Lupe im Kopfbereich saß einige Pixel zu hoch; sie steht jetzt auf einer Linie
+  mit Menü und Dunkelmodus-Knopf.
+
 ## [1.16.2] – 2026-12-02
 ### Behoben
 - Formular-Mails landeten im Spam: Der technische Umschlag-Absender (Return-Path) war der Server-Benutzer
