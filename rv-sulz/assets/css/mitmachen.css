@@ -88,7 +88,7 @@
 	display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem;
 }
 .rv-mm-plan__foot span { color: var(--mm-muted); font-size: var(--rv-type-meta); }
-.rv-mm-link { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--mm-blue) !important; font-weight: 600; text-decoration: none !important; }
+.rv-mm-link { margin-left: auto; /* bleibt rechts, auch wenn die Ansprechperson lang ist und umbricht */ display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--mm-blue) !important; font-weight: 600; text-decoration: none !important; }
 .rv-mm-link:hover { text-decoration: underline !important; text-underline-offset: .2em; }
 
 /* ---------- Archiv & Chronik ---------- */

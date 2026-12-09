@@ -236,3 +236,30 @@ function rv_sulz_no_lightbox_for_sponsors( $parsed_block ) {
 	return $parsed_block;
 }
 add_filter( 'render_block_data', 'rv_sulz_no_lightbox_for_sponsors' );
+
+/**
+ * Vergrößern nur für Bilder im Beitrags-/Seiteninhalt, nicht in Kopf- und Fußbereich (z. B. Vereinslogo).
+ * Während the_content läuft, ist der Merker gesetzt; außerhalb wird die Lightbox abgeschaltet,
+ * sofern sie im Editor nicht ausdrücklich eingeschaltet wurde.
+ */
+function rv_sulz_content_start( $content ) {
+	$GLOBALS['rv_sulz_in_content'] = ( $GLOBALS['rv_sulz_in_content'] ?? 0 ) + 1;
+	return $content;
+}
+function rv_sulz_content_end( $content ) {
+	$GLOBALS['rv_sulz_in_content'] = max( 0, ( $GLOBALS['rv_sulz_in_content'] ?? 1 ) - 1 );
+	return $content;
+}
+add_filter( 'the_content', 'rv_sulz_content_start', 1 );
+add_filter( 'the_content', 'rv_sulz_content_end', PHP_INT_MAX );
+
+function rv_sulz_lightbox_only_in_content( $parsed_block ) {
+	if ( 'core/image' !== ( $parsed_block['blockName'] ?? '' ) || ! empty( $GLOBALS['rv_sulz_in_content'] ) ) {
+		return $parsed_block;
+	}
+	if ( ! isset( $parsed_block['attrs']['lightbox']['enabled'] ) ) {
+		$parsed_block['attrs']['lightbox'] = array( 'enabled' => false );
+	}
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'rv_sulz_lightbox_only_in_content' );

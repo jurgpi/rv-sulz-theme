@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.19.0
+Version: 1.19.2
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -948,3 +948,15 @@ html.rv-dark body .wp-block-table .wp-element-caption { color: var(--rv-dark-mut
 }
 .rv-nav-primary .is-menu-open .rv-nav-search .wp-block-search__button svg { width: 22px; height: 22px; fill: currentColor; }
 .rv-nav-primary .is-menu-open .rv-nav-search .wp-block-search__button:focus-visible { outline: 3px solid var(--wp--preset--color--himmel, #8FB3F2); outline-offset: 2px; }
+
+/* ---------- Bilder vergrößern (Lightbox) ---------- */
+/* Deckender Nachtblau-Grund: die Seite scheint beim Durchblättern nicht durch, im Dunkelmodus kein heller Blitz */
+.wp-lightbox-overlay .scrim { background-color: var(--wp--preset--color--nacht, #0C1E44) !important; opacity: 1 !important; }
+.wp-lightbox-overlay .wp-lightbox-close-button,
+.wp-lightbox-overlay .wp-lightbox-navigation-button { color: #fff !important; border-radius: 999px; }
+.wp-lightbox-overlay .wp-lightbox-close-button svg,
+.wp-lightbox-overlay .wp-lightbox-navigation-button svg { fill: currentColor; }
+.wp-lightbox-overlay .wp-lightbox-close-button:hover,
+.wp-lightbox-overlay .wp-lightbox-navigation-button:hover { background: rgba(255,255,255,.12) !important; }
+.wp-lightbox-overlay button:focus-visible { outline: 2px solid #fff !important; outline-offset: 2px; }
+.wp-lightbox-overlay img { border-radius: 8px; }

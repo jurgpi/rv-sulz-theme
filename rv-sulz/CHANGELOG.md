@@ -8,6 +8,16 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.19.2] – 2026-12-09
+### Behoben
+- Startseite, Trainingskarten: „Mehr über …“ steht immer rechts, auch wenn die Ansprechperson lang ist und in eine eigene Zeile umbricht.
+
+## [1.19.1] – 2026-12-09
+### Behoben
+- Vergrößerte Bilder: deckender Nachtblau-Hintergrund statt halbdurchsichtigem Weiß. Die Seite scheint beim
+  Durchblättern nicht mehr durch, im Dunkelmodus kein heller Blitz; weiße Knöpfe mit sichtbarem Tastatur-Fokus.
+- Vergrößern gilt nur noch für Bilder im Beitrags-/Seiteninhalt; das Vereinslogo im Fußbereich ist nicht mehr anklickbar.
+
 ## [1.19.0] – 2026-12-09
 ### Neu
 - Bilder vergrößern per Klick: Einzelbilder und Galerien öffnen sich beim Anklicken groß (WordPress-Lightbox),
