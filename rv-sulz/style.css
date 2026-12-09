@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.19.2
+Version: 1.20.0
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -960,3 +960,35 @@ html.rv-dark body .wp-block-table .wp-element-caption { color: var(--rv-dark-mut
 .wp-lightbox-overlay .wp-lightbox-navigation-button:hover { background: rgba(255,255,255,.12) !important; }
 .wp-lightbox-overlay button:focus-visible { outline: 2px solid #fff !important; outline-offset: 2px; }
 .wp-lightbox-overlay img { border-radius: 8px; }
+
+/* ---------- Startseite: Nächste Termine (unter dem Karussell) ---------- */
+.rv-termine { margin-top: var(--wp--preset--spacing--50, 2rem) !important; }
+.rv-termine__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+.rv-termine__title { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.75rem); color: var(--wp--preset--color--nacht); }
+.rv-termine__all { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-weight: 600; color: var(--wp--preset--color--enzian) !important; text-decoration: none !important; white-space: nowrap; }
+.rv-termine__all:hover { text-decoration: underline !important; text-underline-offset: .2em; }
+.rv-termine__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.rv-termine__item { display: flex; align-items: center; gap: 1rem; padding: .85rem 1rem; background: #fff; border: 1px solid var(--wp--preset--color--line); border-radius: 16px; }
+.rv-termine__item.is-next { border-color: var(--wp--preset--color--enzian); box-shadow: 0 0 0 1px var(--wp--preset--color--enzian); }
+.rv-termine__date { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 3.5rem; height: 3.75rem; border-radius: 12px; background: var(--wp--preset--color--enzian); color: #fff; line-height: 1; font-family: var(--wp--preset--font-family--display); text-transform: uppercase; }
+.rv-termine__date b { font-size: 1.75rem; font-weight: 800; }
+.rv-termine__date span { margin-top: .15rem; font-size: .85rem; font-weight: 700; letter-spacing: .03em; opacity: .85; }
+.rv-termine__text { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; min-width: 0; }
+.rv-termine__tag { font-size: .75rem; font-weight: 600; line-height: 1.5; padding: 0 .55rem; border-radius: 999px; background: var(--wp--preset--color--enzian-hell); color: var(--wp--preset--color--enzian); }
+.rv-termine__tag.is-soon { background: var(--wp--preset--color--enzian); color: #fff; }
+.rv-termine__name { font-weight: 600; color: var(--wp--preset--color--kontrast); overflow-wrap: break-word; }
+.rv-termine__meta { font-size: var(--rv-type-meta, .875rem); color: var(--wp--preset--color--grau); }
+html.rv-dark .rv-termine__title { color: #fff; }
+html.rv-dark .rv-termine__all { color: var(--rv-dark-blue, #8FB3F2) !important; }
+html.rv-dark .rv-termine__item { background: var(--rv-dark-card); border-color: #26385F; }
+html.rv-dark .rv-termine__item.is-next { border-color: var(--rv-dark-blue, #8FB3F2); box-shadow: 0 0 0 1px var(--rv-dark-blue, #8FB3F2); }
+html.rv-dark .rv-termine__name { color: var(--rv-dark-text); }
+html.rv-dark .rv-termine__meta { color: var(--rv-dark-muted); }
+html.rv-dark .rv-termine__tag { background: #1D3366; color: var(--rv-dark-blue, #8FB3F2); }
+html.rv-dark .rv-termine__tag.is-soon { background: var(--rv-dark-blue, #8FB3F2); color: var(--wp--preset--color--nacht); }
+@media (max-width: 781px) {
+	.rv-termine__list { grid-template-columns: 1fr; gap: .5rem; }
+	.rv-termine__item:nth-child(n+3) { display: none; }
+	.rv-termine__date { width: 3rem; height: 3.25rem; }
+	.rv-termine__date b { font-size: 1.5rem; }
+}

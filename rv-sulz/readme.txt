@@ -66,6 +66,8 @@ Block-Theme für den RV Enzian Sulz (Kunstrad & Radball). Benötigt WordPress 6.
   darunter Karten für Funktionäre und sportliche Leitung (Foto per Klick auf den Bild-Platzhalter, leer =
   Personen-Symbol), Kassaprüfer als Namens-Chips, unten Mitmach-Aufruf. Karten per Duplizieren ergänzen,
   nicht benötigte löschen; „Kontakt aufnehmen“ verlinkt auf /kontakt/ (bei Bedarf anpassen).
+* Termine auf der Startseite: kommen automatisch aus dem Kalender der Seite „Termine“ (Simple Calendar).
+  Ein-/ausblenden unter Design → Customizer → Startseite. Neue Termine erscheinen spätestens nach 30 Minuten.
 * Bilder: Einzelbilder und Galerien öffnen sich per Klick groß (automatisch). Abschalten pro Bild:
   Bild anklicken → Link-Symbol → „Bei Klick vergrößern“ ausschalten. Für viele Fotos den Block
   „Galerie“ verwenden (10–20 gute Bilder), für ein ganzes Album einen Link darunter setzen.

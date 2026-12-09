@@ -8,6 +8,13 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.20.0] – 2026-12-09
+### Neu
+- Startseite: Leiste „Nächste Termine“ unter dem Karussell. Zeigt die nächsten 3 Termine (Handy: 2) aus dem
+  Simple-Calendar-Kalender der Seite „Termine“, den nächsten mit Countdown („in 5 Tagen“), Sparten-Schild bei Radball/Kunstrad.
+  Ohne kommende Termine erscheint sie nicht. Customizer → Startseite: ein-/ausblenden, Kalender-ID (0 = automatisch).
+  Daten werden 30 Minuten zwischengespeichert.
+
 ## [1.19.2] – 2026-12-09
 ### Behoben
 - Startseite, Trainingskarten: „Mehr über …“ steht immer rechts, auch wenn die Ansprechperson lang ist und in eine eigene Zeile umbricht.
