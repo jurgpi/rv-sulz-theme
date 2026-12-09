@@ -49,6 +49,7 @@ function rv_sulz_fp_defaults() {
 		'rv_fp_col3_cat'    => rv_sulz_cat_by_slug( 'allgemein', 1 ),
 		'rv_fp_col3_title'  => 'Verein aktuell',
 		'rv_fp_col3_count'  => 4,
+		'rv_fp_col3_maxage' => 12,
 		'rv_fp_show_band'   => true,
 		'rv_fp_show_grid'   => true,
 		'rv_fp_grid_title'  => 'Neuigkeiten',
@@ -237,6 +238,7 @@ function rv_sulz_customize_register( $wp_customize ) {
 	$add( 'rv_fp_col3_cat', __( 'Dritte Spalte: Kategorie', 'rv-sulz' ), 'select', array( 'choices' => $cats ) );
 	$add( 'rv_fp_col3_title', __( 'Dritte Spalte: Überschrift (leer = „Kategorie aktuell“)', 'rv-sulz' ), 'text' );
 	$add( 'rv_fp_col3_count', __( 'Dritte Spalte: Anzahl Beiträge', 'rv-sulz' ), 'number', $num );
+	$add( 'rv_fp_col3_maxage', __( 'Dritte Spalte: nur Beiträge der letzten … Monate (0 = alle)', 'rv-sulz' ), 'number', array( 'input_attrs' => array( 'min' => 0, 'max' => 120, 'step' => 1 ) ) );
 
 	$add( 'rv_fp_show_band', __( 'Blaues Sparten-Band anzeigen', 'rv-sulz' ), 'checkbox' );
 
@@ -323,6 +325,10 @@ function rv_sulz_fp_query_data( $parsed_block ) {
 			$parsed_block = rv_sulz_set_query( $parsed_block, (int) rv_sulz_fp( "rv_fp_col{$n}_cat" ), (int) rv_sulz_fp( "rv_fp_col{$n}_count" ), 0 );
 			// Beiträge, die oben oder in einer Spalte links davon schon stehen, nicht noch einmal zeigen.
 			$parsed_block['attrs']['query']['rvExclude'] = rv_sulz_fp_col_exclude( $n );
+			// „Verein aktuell“: keine veralteten Beiträge (z. B. Corona 2020) – Höchstalter im Customizer.
+			if ( 3 === $n && (int) rv_sulz_fp( 'rv_fp_col3_maxage' ) > 0 ) {
+				$parsed_block['attrs']['query']['rvMaxAge'] = (int) rv_sulz_fp( 'rv_fp_col3_maxage' );
+			}
 			return $parsed_block;
 		}
 	}
@@ -490,6 +496,14 @@ function rv_sulz_fp_query_exclude( $query, $block ) {
 		$not_in                = isset( $query['post__not_in'] ) ? (array) $query['post__not_in'] : array();
 		$query['post__not_in'] = array_values( array_unique( array_merge( $not_in, array_map( 'intval', $block->context['query']['rvExclude'] ) ) ) );
 	}
+	if ( ! empty( $block->context['query']['rvMaxAge'] ) ) {
+		$query['date_query'] = array(
+			array(
+				'after'     => (int) $block->context['query']['rvMaxAge'] . ' months ago',
+				'inclusive' => true,
+			),
+		);
+	}
 	return $query;
 }
 add_filter( 'query_loop_block_query_vars', 'rv_sulz_fp_query_exclude', 10, 2 );
@@ -551,6 +565,10 @@ function rv_sulz_fp_render( $html, $block ) {
 
 	// Dritte News-Spalte ausblenden, wenn im Customizer abgewählt.
 	if ( 'core/column' === $block['blockName'] && rv_sulz_has_class( $a, 'rv-col-3' ) && ! rv_sulz_fp( 'rv_fp_show_col3' ) ) {
+		return '';
+	}
+	// … oder wenn nach dem Höchstalter kein Beitrag übrig bleibt (sonst nur Überschrift ohne Inhalt).
+	if ( 'core/column' === $block['blockName'] && rv_sulz_has_class( $a, 'rv-col-3' ) && false === strpos( $html, 'wp-block-post-template' ) ) {
 		return '';
 	}
 

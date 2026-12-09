@@ -8,6 +8,16 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.20.1] – 2026-12-09
+### Neu
+- Startseite, Spalte „Verein aktuell“: nur Beiträge der letzten 12 Monate (Customizer → Startseite, 0 = alle).
+  Bleibt kein Beitrag übrig, wird die Spalte ausgeblendet statt nur mit Überschrift zu stehen.
+### Behoben
+- Karussell: das zweite Bild lädt sofort mit, die Kachel ist beim ersten Weiterblättern nicht mehr kurz leer.
+- Kacheltitel: Silbentrennung mit Bindestrich, wo der Browser sie kann; lange Wörter werden nie abgeschnitten.
+- Touchgeräte: größere Klickfläche für Kategorie-Schildchen und Untermenü-Pfeile (Aussehen unverändert).
+- Trainingskarten: Fotos haben einen Alternativtext („Kunstrad-Training in der Halle“).
+
 ## [1.20.0] – 2026-12-09
 ### Neu
 - Startseite: Leiste „Nächste Termine“ unter dem Karussell. Zeigt die nächsten 3 Termine (Handy: 2) aus dem

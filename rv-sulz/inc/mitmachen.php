@@ -387,7 +387,8 @@ function rv_sulz_mm_render_training() {
 				'large',
 				false,
 				array(
-					'alt'     => '',
+					/* translators: %s: Sparte, z. B. Kunstrad */
+					'alt'     => $name ? sprintf( __( '%s-Training in der Halle', 'rv-sulz' ), $name ) : '',
 					'loading' => 'lazy',
 					'sizes'   => '(max-width: 900px) 100vw, 600px',
 				)
