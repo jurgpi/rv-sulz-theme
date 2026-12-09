@@ -8,11 +8,11 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
-## [1.18.1] – 2026-12-08
+## [1.19.0] – 2026-12-09
 ### Neu
-- 
-### Behoben
-- 
+- Bilder vergrößern per Klick: Einzelbilder und Galerien öffnen sich beim Anklicken groß (WordPress-Lightbox),
+  standardmäßig für alle Beiträge und Seiten, auch ältere. Pro Bild im Editor abschaltbar.
+  Sponsorenlogos (Gruppe `rv-sponsors`) sind ausgenommen.
 
 ## [1.18.1] – 2026-12-08
 ### Behoben

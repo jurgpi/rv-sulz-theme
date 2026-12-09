@@ -208,3 +208,31 @@ function rv_sulz_logo_url( $variant = 'farbig' ) {
 	$file = ( 'weiss' === $variant ) ? 'logo-rv-enzian-weiss-1024.png' : 'logo-rv-enzian-1024.jpg';
 	return get_theme_file_uri( 'assets/images/' . $file );
 }
+
+/**
+ * Bilder öffnen sich per Klick groß (theme.json: core/image lightbox).
+ * Ausnahme: Sponsorenlogos in der Gruppe „rv-sponsors“ – dort ergibt Vergrößern keinen Sinn.
+ *
+ * @param array $parsed_block Block-Daten.
+ * @return array
+ */
+function rv_sulz_no_lightbox_for_sponsors( $parsed_block ) {
+	$class = ' ' . ( $parsed_block['attrs']['className'] ?? '' ) . ' ';
+	if ( 'core/group' !== ( $parsed_block['blockName'] ?? '' ) || false === strpos( $class, ' rv-sponsors ' ) ) {
+		return $parsed_block;
+	}
+	$off = static function ( $blocks ) use ( &$off ) {
+		foreach ( $blocks as $i => $block ) {
+			if ( 'core/image' === ( $block['blockName'] ?? '' ) ) {
+				$blocks[ $i ]['attrs']['lightbox'] = array( 'enabled' => false );
+			}
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$blocks[ $i ]['innerBlocks'] = $off( $block['innerBlocks'] );
+			}
+		}
+		return $blocks;
+	};
+	$parsed_block['innerBlocks'] = $off( $parsed_block['innerBlocks'] ?? array() );
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'rv_sulz_no_lightbox_for_sponsors' );
