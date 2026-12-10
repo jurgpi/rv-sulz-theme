@@ -8,6 +8,11 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.20.2] – 2026-12-10
+### Behoben
+- Bilder/Galerien am iPhone: öffnen sich mit einem Tipp. Vorher blendete der erste Tipp nur das Vergrößern-Symbol ein
+  (Hover-Effekt von WordPress), erst der zweite öffnete das Bild. Auf Geräten ohne Maus ist dieses Einblenden jetzt aus.
+
 ## [1.20.1] – 2026-12-09
 ### Neu
 - Startseite, Spalte „Verein aktuell“: nur Beiträge der letzten 12 Monate (Customizer → Startseite, 0 = alle).
