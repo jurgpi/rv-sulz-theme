@@ -8,6 +8,11 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.21.0] – 2026-12-10
+### Neu
+- Knopf „Beitrag bearbeiten“ bzw. „Seite bearbeiten“ am Ende des Inhalts – nur sichtbar für angemeldete
+  Personen, die genau diesen Inhalt bearbeiten dürfen. Führt direkt in den Editor.
+
 ## [1.20.2] – 2026-12-10
 ### Behoben
 - Bilder/Galerien am iPhone: öffnen sich mit einem Tipp. Vorher blendete der erste Tipp nur das Vergrößern-Symbol ein
