@@ -8,6 +8,14 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.22.0] – 2026-12-10
+### Neu
+- Vorschaudaten fürs Teilen (Open Graph): Links zur Homepage zeigen bei Facebook, WhatsApp, Signal, Telegram & Co.
+  Titel, Kurztext und Beitragsbild. Das Bild wird in einer Größe unter 300 KB geliefert, damit WhatsApp es anzeigt.
+- Customizer → Website-Informationen → „Vorschaubild beim Teilen“: Bild für Startseite und Seiten ohne Beitragsbild
+  (ideal 1200 × 630 px). Ohne Angabe: Website-Icon, sonst Logo.
+- Ist ein SEO-Plugin aktiv (Yoast, Rank Math …), überlässt das Theme ihm die Vorschaudaten; Jetpack gibt keine zweiten aus.
+
 ## [1.21.0] – 2026-12-10
 ### Neu
 - Knopf „Beitrag bearbeiten“ bzw. „Seite bearbeiten“ am Ende des Inhalts – nur sichtbar für angemeldete

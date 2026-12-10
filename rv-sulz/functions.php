@@ -125,6 +125,7 @@ require_once get_template_directory() . '/inc/archiv.php';
 require_once get_template_directory() . '/inc/consent.php';
 require_once get_template_directory() . '/inc/performance.php';
 require_once get_template_directory() . '/inc/mail.php';
+require_once get_template_directory() . '/inc/opengraph.php';
 
 /**
  * Dunkelmodus: früh im <head>, damit beim Laden nichts hell aufblitzt.
