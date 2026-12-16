@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.22.0
+Version: 1.23.0
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -986,6 +986,24 @@ html.rv-dark .rv-termine__name { color: var(--rv-dark-text); }
 html.rv-dark .rv-termine__meta { color: var(--rv-dark-muted); }
 html.rv-dark .rv-termine__tag { background: #1D3366; color: var(--rv-dark-blue, #8FB3F2); }
 html.rv-dark .rv-termine__tag.is-soon { background: var(--rv-dark-blue, #8FB3F2); color: var(--wp--preset--color--nacht); }
+/* „In Kalender“: Symbol-Knopf (Beschriftung für Screenreader per aria-label, Tooltip per title) */
+.rv-termine__ics { flex: none; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; box-sizing: border-box; min-width: 44px; min-height: 44px; margin-right: -.4rem; padding: 0; border-radius: 999px; font-size: .8125rem; font-weight: 600; color: var(--wp--preset--color--enzian) !important; text-decoration: none !important; transition: background-color .15s ease; }
+.rv-termine__ics span { display: none; }
+.rv-termine__ics:hover { background: var(--wp--preset--color--enzian-hell); }
+.rv-termine__ics:focus-visible { outline: 2px solid var(--wp--preset--color--enzian); outline-offset: 2px; }
+html.rv-dark .rv-termine__ics { color: var(--rv-dark-blue, #8FB3F2) !important; }
+html.rv-dark .rv-termine__ics:hover { background: rgba(143,179,242,.12); }
+/* Seite „Termine“: Kalender abonnieren */
+.rv-termine-abo { margin-top: var(--wp--preset--spacing--50, 2rem); padding: 1.25rem 1.5rem; border: 1px solid var(--wp--preset--color--line); border-radius: 16px; background: var(--wp--preset--color--enzian-hell); }
+.rv-termine-abo__text { margin: 0 0 .75rem; font-weight: 600; color: var(--wp--preset--color--kontrast); }
+.rv-termine-abo__links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0; }
+.rv-termine-abo__btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; background: var(--wp--preset--color--enzian); color: #fff !important; font-weight: 600; text-decoration: none !important; }
+.rv-termine-abo__btn:hover { background: var(--wp--preset--color--enzian-dunkel, #153B7A); }
+.rv-termine-abo__file { display: inline-flex; align-items: center; min-height: 44px; color: var(--wp--preset--color--enzian) !important; }
+html.rv-dark .rv-termine-abo { background: var(--rv-dark-card); border-color: #26385F; }
+html.rv-dark .rv-termine-abo__text { color: var(--rv-dark-text); }
+html.rv-dark .rv-termine-abo a.rv-termine-abo__btn { background: var(--rv-dark-blue, #8FB3F2); color: var(--wp--preset--color--nacht) !important; }
+html.rv-dark .rv-termine-abo__file { color: var(--rv-dark-blue, #8FB3F2) !important; }
 @media (max-width: 781px) {
 	.rv-termine__list { grid-template-columns: 1fr; gap: .5rem; }
 	.rv-termine__item:nth-child(n+3) { display: none; }

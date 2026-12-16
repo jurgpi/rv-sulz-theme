@@ -291,3 +291,18 @@ function rv_sulz_edit_button( $content ) {
 	);
 }
 add_filter( 'the_content', 'rv_sulz_edit_button', 99 );
+
+/**
+ * Beitragstitel: nach „Punkt + Großbuchstabe“ ohne Leerzeichen (z. B. „38.Nichtradballer“) eine
+ * Umbruchstelle erlauben. Sonst bricht der Browser in schmalen Kacheln mitten im Wort um („…BALLE / R“).
+ * Am Titel selbst ändert sich nichts; nur Text zwischen Tags wird angefasst, keine Attribute.
+ */
+function rv_sulz_title_break_after_dot( $html, $block ) {
+	if ( 'core/post-title' !== ( $block['blockName'] ?? '' ) || false === strpos( $html, '.' ) ) {
+		return $html;
+	}
+	return preg_replace_callback( '/>([^<]+)</u', function ( $m ) {
+		return '>' . preg_replace( '/(?<=[\p{L}\p{N}]\.)(?=\p{Lu})/u', '<wbr>', $m[1] ) . '<';
+	}, $html );
+}
+add_filter( 'render_block', 'rv_sulz_title_break_after_dot', 10, 2 );

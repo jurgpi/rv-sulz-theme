@@ -8,6 +8,17 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.23.0] – 2026-12-16
+### Neu
+- Termine in den eigenen Kalender übernehmen:
+  - Startseite, „Nächste Termine“: Kalender-Symbol je Termin lädt den Termin als .ics (Handy/PC öffnet den Kalender).
+  - Seite „Termine“: Kasten zum Abonnieren aller Termine – „iPhone, Mac & Outlook“ (webcal), „Google Kalender“
+    und „als Datei laden“. Abonnierte Kalender holen neue und geänderte Termine selbst (ca. alle 6 Stunden).
+  - Quelle ist der Simple-Calendar-Kalender der Seite „Termine“; Ende, Ort und Beschreibung werden übernommen.
+### Behoben
+- Beitragstitel wie „38.Nichtradballer Turnier“ (Punkt ohne Leerzeichen) brechen in schmalen Kacheln nicht mehr
+  mitten im Wort um („…BALLE / R“), sondern nach dem Punkt. Der Titel selbst bleibt unverändert.
+
 ## [1.22.0] – 2026-12-10
 ### Neu
 - Vorschaudaten fürs Teilen (Open Graph): Links zur Homepage zeigen bei Facebook, WhatsApp, Signal, Telegram & Co.
