@@ -3,7 +3,7 @@ Theme Name: RV Sulz
 Theme URI: https://wordpress.rv-sulz.at/
 Author: RV Enzian Sulz
 Description: Modernes Block-Theme für den Radfahrverein ÖAMTC "Enzian" Sulz – Kunstrad, Radball und Wanderfahren. Enzianblau und Wappengrün, selbst gehostete Schriften (DSGVO-freundlich), voll im Website-Editor anpassbar.
-Version: 1.23.0
+Version: 1.24.0
 Requires at least: 6.6
 Update URI: https://github.com/jurgpi/rv-sulz-theme
 Tested up to: 6.8
@@ -993,6 +993,12 @@ html.rv-dark .rv-termine__tag.is-soon { background: var(--rv-dark-blue, #8FB3F2)
 .rv-termine__ics:focus-visible { outline: 2px solid var(--wp--preset--color--enzian); outline-offset: 2px; }
 html.rv-dark .rv-termine__ics { color: var(--rv-dark-blue, #8FB3F2) !important; }
 html.rv-dark .rv-termine__ics:hover { background: rgba(143,179,242,.12); }
+/* Seite „Termine“: Link je Termin */
+.rv-termine-ics { margin: .35rem 0 0; }
+.rv-termine-ics .screen-reader-text { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.rv-termine-ics a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-weight: 600; color: var(--wp--preset--color--enzian) !important; text-decoration: none !important; }
+.rv-termine-ics a:hover { text-decoration: underline !important; text-underline-offset: .2em; }
+html.rv-dark .rv-termine-ics a { color: var(--rv-dark-blue, #8FB3F2) !important; }
 /* Seite „Termine“: Kalender abonnieren */
 .rv-termine-abo { margin-top: var(--wp--preset--spacing--50, 2rem); padding: 1.25rem 1.5rem; border: 1px solid var(--wp--preset--color--line); border-radius: 16px; background: var(--wp--preset--color--enzian-hell); }
 .rv-termine-abo__text { margin: 0 0 .75rem; font-weight: 600; color: var(--wp--preset--color--kontrast); }

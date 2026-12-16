@@ -83,7 +83,7 @@ function rv_sulz_termine_upcoming( $limit = 3 ) {
 	if ( ! $cal || ! shortcode_exists( 'calendar' ) || ! class_exists( 'DOMDocument' ) ) {
 		return array();
 	}
-	$key    = 'rv_sulz_termine2_' . $cal; // 2: mit Ende und Beschreibung.
+	$key    = 'rv_sulz_termine3_' . $cal; // 3: mit Ende (span) und Beschreibung.
 	$events = get_transient( $key );
 	if ( ! is_array( $events ) ) {
 		$events = array();
@@ -103,7 +103,7 @@ function rv_sulz_termine_upcoming( $limit = 3 ) {
 				}
 				$time  = $xp->query( './/*[contains(@class,"simcal-event-start-time")]', $li )->item( 0 );
 				$place = $xp->query( './/*[contains(@class,"simcal-event-start-location")]//meta[@itemprop="name"]', $li )->item( 0 );
-				$end   = $xp->query( './/meta[@itemprop="endDate"]', $li )->item( 0 );
+				$end   = $xp->query( './/*[@itemprop="endDate"][@content]', $li )->item( 0 ); // Simple Calendar: <span itemprop="endDate" content="…">.
 				$desc  = $xp->query( './/*[contains(@class,"simcal-event-description")]', $li )->item( 0 );
 				$events[ $start . '-' . count( $events ) ] = array(
 					'start' => $start,
@@ -371,3 +371,48 @@ function rv_sulz_termine_page_links( $content ) {
 	return $content . $out;
 }
 add_filter( 'the_content', 'rv_sulz_termine_page_links', 50 );
+
+/**
+ * Seite „Termine“: unter jedem kommenden Termin im Simple-Calendar-Kalender einen Link
+ * „In Kalender übernehmen“ (dieselbe .ics-Adresse wie in der Leiste der Startseite).
+ * Vergangene Termine bekommen keinen Link.
+ *
+ * @param string $content Inhalt.
+ * @return string
+ */
+function rv_sulz_termine_page_event_links( $content ) {
+	if ( ! is_page( 'termine' ) || ! in_the_loop() || ! is_main_query() || false === strpos( $content, 'simcal-event' ) ) {
+		return $content;
+	}
+	$known = array();
+	foreach ( rv_sulz_termine_upcoming( 100 ) as $e ) {
+		$known[ rv_sulz_termine_key( $e ) ] = $e;
+	}
+	if ( ! $known ) {
+		return $content;
+	}
+	return preg_replace_callback(
+		'#(<li\b[^>]*\bsimcal-event\b[^>]*\bdata-start="(\d+)"[^>]*>)(.*?)(</li>)#s',
+		static function ( $m ) use ( $known ) {
+			if ( ! preg_match( '#class="[^"]*simcal-event-title[^"]*"[^>]*>(.*?)</span>#s', $m[3], $t ) ) {
+				return $m[0];
+			}
+			$title = trim( html_entity_decode( wp_strip_all_tags( $t[1] ), ENT_QUOTES, 'UTF-8' ) );
+			$key   = $m[2] . '-' . substr( md5( $title ), 0, 8 );
+			if ( ! isset( $known[ $key ] ) ) {
+				return $m[0];
+			}
+			$e    = $known[ $key ];
+			$link = sprintf(
+				'<p class="rv-termine-ics"><a href="%1$s" download="%2$s"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>%3$s<span class="screen-reader-text">: %4$s</span></a></p>',
+				esc_url( rv_sulz_termine_ics_url( $key ) ),
+				esc_attr( sanitize_title( $e['title'] ) . '.ics' ),
+				esc_html__( 'In Kalender übernehmen', 'rv-sulz' ),
+				esc_html( $e['title'] )
+			);
+			return $m[1] . $m[3] . $link . $m[4];
+		},
+		$content
+	);
+}
+add_filter( 'the_content', 'rv_sulz_termine_page_event_links', 40 );

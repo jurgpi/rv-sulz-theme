@@ -8,6 +8,13 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.24.0] – 2026-12-16
+### Neu
+- Seite „Termine“: unter jedem kommenden Termin der Link „In Kalender übernehmen“ (.ics, wie auf der Startseite).
+### Behoben
+- Kalenderdateien hatten statt der echten Endzeit immer 2 Stunden Dauer (Simple Calendar liefert das Ende
+  in einem anderen Element als erwartet). Jetzt stimmt das Ende, z. B. 17:00–1:00.
+
 ## [1.23.0] – 2026-12-16
 ### Neu
 - Termine in den eigenen Kalender übernehmen:
