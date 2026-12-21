@@ -80,20 +80,23 @@ function rv_sulz_og_image_src( $id, $max_bytes = 300000 ) {
 
 /** Kurzbeschreibung aus Auszug oder Text, ohne HTML und Shortcodes. */
 function rv_sulz_og_description() {
-	if ( is_singular() ) {
+	if ( is_singular() && post_password_required( get_queried_object() ) ) {
+		$text = ''; // Passwortgeschützt: nichts aus dem Inhalt verraten.
+	} elseif ( is_singular() ) {
 		$post = get_queried_object();
 		$text = has_excerpt( $post ) ? $post->post_excerpt : $post->post_content;
-		$text = wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $text ) ) );
+		$text = rv_sulz_html_to_text( strip_shortcodes( excerpt_remove_blocks( $text ) ) );
 	} elseif ( is_category() || is_tag() || is_tax() ) {
-		$text = wp_strip_all_tags( term_description() );
+		$text = rv_sulz_html_to_text( term_description() );
 	} else {
 		$text = '';
 	}
-	$text = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) ) );
+	$text = trim( preg_replace( '/\s+/u', ' ', $text ) );
 	if ( '' === $text ) {
-		$text = get_bloginfo( 'description' );
+		$text = html_entity_decode( get_bloginfo( 'description' ), ENT_QUOTES, 'UTF-8' );
 	}
-	return wp_html_excerpt( $text, 200, '…' );
+	// Ab hier reiner Text: kein weiteres Entfernen von Tags, sonst fehlt alles nach einem „<10“.
+	return mb_strlen( $text ) > 200 ? trim( mb_substr( $text, 0, 200 ) ) . '…' : $text;
 }
 
 function rv_sulz_og_tags() {

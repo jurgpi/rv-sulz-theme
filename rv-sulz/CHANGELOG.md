@@ -8,6 +8,16 @@ Versionsschema `MAJOR.MINOR.PATCH`:
 Die Versionsnummer steht nur im Kopf von `style.css`. Neue Version bauen:
 `tools\build.ps1 -Bump patch|minor|major` (siehe readme.txt).
 
+## [1.24.1] – 2026-12-21
+### Behoben
+- Vorschaudaten: Bei passwortgeschützten Beiträgen steht kein Text aus dem Inhalt mehr im Seitenkopf.
+- Kalender-Abo: Kann Google kurz nicht geladen werden, bleibt die letzte gute Terminliste erhalten (ohne Liste: Status 503),
+  statt die Termine bei Abonnenten zu löschen. Vergangene Termine bleiben bis zu einem Jahr im Abo.
+- Laufende mehrtägige Termine bleiben bis zum letzten Tag sichtbar („läuft gerade“) und erscheinen nur einmal.
+- Das Abo enthält alle Termine des Kalenders, nicht nur die erste Ansicht. Der Link „In Kalender übernehmen“
+  erscheint auch nach dem Blättern und nicht mehr mitten in Aufzählungen der Beschreibung.
+- Zeilenumbrüche der Beschreibung bleiben in der Kalenderdatei erhalten; Text nach „<10“ wird nicht mehr abgeschnitten.
+
 ## [1.24.0] – 2026-12-16
 ### Neu
 - Seite „Termine“: unter jedem kommenden Termin der Link „In Kalender übernehmen“ (.ics, wie auf der Startseite).

@@ -73,65 +73,138 @@ function rv_sulz_termine_cal_id() {
 }
 
 /**
- * Kommende Termine (aus der Simple-Calendar-Ausgabe gelesen, 30 Minuten zwischengespeichert).
+ * HTML zu reinem Text: Zeilenumbrüche bleiben, ein „<10“ im Text wird nicht als Tag verstanden.
  *
- * @param int $limit Anzahl.
- * @return array Liste aus array( start, title, time, place ).
+ * @param string $html HTML.
+ * @return string
  */
-function rv_sulz_termine_upcoming( $limit = 3 ) {
-	$cal = rv_sulz_termine_cal_id();
-	if ( ! $cal || ! shortcode_exists( 'calendar' ) || ! class_exists( 'DOMDocument' ) ) {
-		return array();
+function rv_sulz_html_to_text( $html ) {
+	$text = preg_replace( '#<!--.*?-->|<(script|style)\b[^>]*>.*?</\1>#is', '', (string) $html );
+	$text = preg_replace( '#<br\s*/?>\s*|</?(?:p|div|li|ul|ol|h[1-6])\b[^<>]*>\s*#i', "\n", $text );
+	$text = preg_replace( '#</?[a-z][^<>]*>#i', '', $text );
+	$text = html_entity_decode( $text, ENT_QUOTES, 'UTF-8' );
+	return trim( preg_replace( array( '/[^\S\n]+/u', '/ ?\n[\n ]*/' ), array( ' ', "\n" ), $text ) );
+}
+
+/**
+ * Termine direkt aus den Daten von Simple Calendar lesen – unabhängig von Ansicht, Blättern und
+ * der Einstellung, mehrtägige Termine auf jeden Tag aufzuteilen.
+ *
+ * @param int $cal Kalender-ID.
+ * @return array|null Termine (Schlüssel = Kennung) oder null, wenn der Abruf fehlgeschlagen ist.
+ */
+function rv_sulz_termine_fetch( $cal ) {
+	// Im Admin-Bereich lädt Simple Calendar keine Termine.
+	if ( ! function_exists( 'simcal_get_calendar' ) || ( is_admin() && ! wp_doing_ajax() ) ) {
+		return null;
 	}
-	$key    = 'rv_sulz_termine3_' . $cal; // 3: mit Ende (span) und Beschreibung.
-	$events = get_transient( $key );
-	if ( ! is_array( $events ) ) {
-		$events = array();
-		$html   = do_shortcode( '[calendar id="' . $cal . '"]' );
-		if ( false !== strpos( $html, 'simcal-event' ) ) {
-			$doc  = new DOMDocument();
-			$prev = libxml_use_internal_errors( true );
-			$doc->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>' );
-			libxml_clear_errors();
-			libxml_use_internal_errors( $prev );
-			$xp = new DOMXPath( $doc );
-			foreach ( $xp->query( '//li[contains(concat(" ", normalize-space(@class), " "), " simcal-event ")]' ) as $li ) {
-				$start = (int) $li->getAttribute( 'data-start' );
-				$title = $xp->query( './/*[contains(@class,"simcal-event-title")]', $li )->item( 0 );
-				if ( ! $start || ! $title ) {
-					continue;
-				}
-				$time  = $xp->query( './/*[contains(@class,"simcal-event-start-time")]', $li )->item( 0 );
-				$place = $xp->query( './/*[contains(@class,"simcal-event-start-location")]//meta[@itemprop="name"]', $li )->item( 0 );
-				$end   = $xp->query( './/*[@itemprop="endDate"][@content]', $li )->item( 0 ); // Simple Calendar: <span itemprop="endDate" content="…">.
-				$desc  = $xp->query( './/*[contains(@class,"simcal-event-description")]', $li )->item( 0 );
-				$events[ $start . '-' . count( $events ) ] = array(
-					'start' => $start,
-					'end'   => $end ? (int) strtotime( $end->getAttribute( 'content' ) ) : 0,
-					'title' => trim( $title->textContent ),
-					'time'  => $time ? trim( $time->textContent ) : '',
-					'place' => $place ? trim( $place->getAttribute( 'content' ) ) : '',
-					'desc'  => $desc ? trim( preg_replace( '/[ \t]+/u', ' ', $desc->textContent ) ) : '',
-				);
+	try {
+		$calendar = simcal_get_calendar( $cal );
+		if ( is_object( $calendar ) && ! $calendar->events ) {
+			// Leer: nur glauben, wenn die Quelle keinen Fehler (Text statt Liste) meldet.
+			$feed = simcal_get_feed( $calendar );
+			if ( ! is_object( $feed ) || ! is_array( $feed->events ) ) {
+				return null;
 			}
 		}
-		ksort( $events, SORT_NATURAL );
-		$events = array_values( $events );
-		set_transient( $key, $events, 30 * MINUTE_IN_SECONDS );
+	} catch ( Throwable $e ) {
+		return null;
 	}
-	// Vergangene Termine aussortieren (Zwischenspeicher kann älter sein); laufende Tagestermine bleiben.
-	$today  = strtotime( wp_date( 'Y-m-d' ) . ' 00:00:00 ' . wp_timezone_string() );
+	if ( ! is_object( $calendar ) || ! is_array( $calendar->events ) ) {
+		return null;
+	}
+	// Beschreibung nur übernehmen, wenn sie auch auf der Website angezeigt wird.
+	$with_desc = false !== strpos( (string) get_post_field( 'post_content', $cal ), '[description' );
+	$events    = array();
+	foreach ( $calendar->events as $group ) {
+		foreach ( (array) $group as $ev ) {
+			$title = rv_sulz_html_to_text( $ev->title );
+			if ( ! $ev->start || '' === $title ) {
+				continue;
+			}
+			$e = array(
+				'start' => (int) $ev->start,
+				'end'   => (int) $ev->end,
+				'title' => $title,
+				'time'  => $ev->whole_day ? '' : wp_date( 'G:i', (int) $ev->start ),
+				'place' => rv_sulz_html_to_text( $ev->start_location['name'] ?? '' ),
+				'desc'  => $with_desc ? rv_sulz_html_to_text( $ev->description ) : '',
+			);
+			$events[ rv_sulz_termine_key( $e ) ] = $e;
+		}
+	}
+	return $events;
+}
+
+/**
+ * Alle bekannten Termine, auch vergangene (bis ein Jahr zurück), damit sie in abonnierten Kalendern
+ * stehen bleiben. 30 Minuten zwischengespeichert. Schlägt der Abruf fehl, gilt die letzte gute Liste.
+ *
+ * @return array|null Nach Startzeit sortiert (Schlüssel = Kennung), null = noch nie erfolgreich geladen.
+ */
+function rv_sulz_termine_all() {
+	$cal = rv_sulz_termine_cal_id();
+	if ( ! $cal ) {
+		return null;
+	}
+	$key    = 'rv_sulz_termine4_' . $cal;
+	$events = get_transient( $key );
+	if ( is_array( $events ) ) {
+		return $events;
+	}
+	$store = get_option( 'rv_sulz_termine_last' );
+	$last  = is_array( $store ) && (int) ( $store['cal'] ?? 0 ) === $cal ? (array) $store['events'] : null;
+	$fresh = rv_sulz_termine_fetch( $cal );
+	if ( null === $fresh ) {
+		if ( null !== $last ) {
+			set_transient( $key, $last, 5 * MINUTE_IN_SECONDS );
+		}
+		return $last;
+	}
+	$today = rv_sulz_termine_today();
+	foreach ( (array) $last as $k => $e ) {
+		if ( max( $e['start'], $e['end'] - 1 ) < $today && $e['start'] > $today - YEAR_IN_SECONDS ) {
+			$fresh += array( $k => $e );
+		}
+	}
+	uasort(
+		$fresh,
+		static function ( $a, $b ) {
+			return $a['start'] <=> $b['start'];
+		}
+	);
+	if ( $fresh !== $last ) {
+		update_option( 'rv_sulz_termine_last', array( 'cal' => $cal, 'events' => $fresh ), false );
+	}
+	set_transient( $key, $fresh, 30 * MINUTE_IN_SECONDS );
+	return $fresh;
+}
+
+/** Zeitstempel des heutigen Tagesbeginns. */
+function rv_sulz_termine_today() {
+	return ( new DateTimeImmutable( 'today', wp_timezone() ) )->getTimestamp();
+}
+
+/**
+ * Kommende und noch laufende Termine.
+ *
+ * @param int $limit Anzahl.
+ * @return array Liste aus array( start, end, title, time, place, desc ).
+ */
+function rv_sulz_termine_upcoming( $limit = 3 ) {
+	$today  = rv_sulz_termine_today();
 	$events = array_filter(
-		$events,
+		(array) rv_sulz_termine_all(),
 		static function ( $e ) use ( $today ) {
-			return $e['start'] >= $today;
+			// end - 1: ein Ende um 0:00 Uhr zählt noch zum Vortag.
+			return max( $e['start'], $e['end'] - 1 ) >= $today;
 		}
 	);
 	return array_slice( array_values( $events ), 0, $limit );
 }
 
 /**
- * „heute“, „morgen“, „in 5 Tagen“ – nur bis 60 Tage.
+ * „läuft gerade“, „heute“, „morgen“, „in 5 Tagen“ – nur bis 60 Tage.
  *
  * @param int $start Zeitstempel.
  * @return string
@@ -141,7 +214,10 @@ function rv_sulz_termine_countdown( $start ) {
 	$from = new DateTimeImmutable( 'today', $tz );
 	$to   = ( new DateTimeImmutable( '@' . $start ) )->setTimezone( $tz )->setTime( 0, 0 );
 	$days = (int) $from->diff( $to )->format( '%r%a' );
-	if ( $days < 0 || $days > 60 ) {
+	if ( $days < 0 ) {
+		return __( 'läuft gerade', 'rv-sulz' );
+	}
+	if ( $days > 60 ) {
 		return '';
 	}
 	if ( 0 === $days ) {
@@ -256,10 +332,9 @@ function rv_sulz_termine_ics_link( $e ) {
 	);
 }
 
-/** Text für iCalendar maskieren. */
+/** Reinen Text für iCalendar maskieren (Tags sind schon entfernt, siehe rv_sulz_html_to_text()). */
 function rv_sulz_ics_text( $s ) {
-	$s = wp_strip_all_tags( html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' ) );
-	return str_replace( array( '\\', ';', ',', "\r\n", "\n", "\r" ), array( '\\\\', '\;', '\,', '\n', '\n', '' ), trim( $s ) );
+	return str_replace( array( '\\', ';', ',', "\r\n", "\n", "\r" ), array( '\\\\', '\;', '\,', '\n', '\n', '' ), trim( (string) $s ) );
 }
 
 /** Zeile nach 75 Byte falten (RFC 5545), ohne UTF-8-Zeichen zu zerteilen. */
@@ -313,12 +388,19 @@ function rv_sulz_termine_ics_serve() {
 		return;
 	}
 	$which  = sanitize_text_field( wp_unslash( $_GET['rv_ics'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
-	$events = rv_sulz_termine_upcoming( 100 );
-	$site   = get_bloginfo( 'name' );
+	$events = rv_sulz_termine_all();
+	$site   = html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' );
+	if ( null === $events ) {
+		// Nie einen leeren Kalender ausliefern: Abos würden sonst alle Termine löschen.
+		status_header( 503 );
+		nocache_headers();
+		header( 'Retry-After: 900' );
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		echo esc_html__( 'Die Termine können gerade nicht geladen werden. Bitte später noch einmal versuchen.', 'rv-sulz' );
+		exit;
+	}
 	if ( 'alle' !== $which ) {
-		$events = array_values( array_filter( $events, static function ( $e ) use ( $which ) {
-			return rv_sulz_termine_key( $e ) === $which;
-		} ) );
+		$events = isset( $events[ $which ] ) ? array( $events[ $which ] ) : array();
 		if ( ! $events ) {
 			status_header( 404 );
 			nocache_headers();
@@ -375,44 +457,43 @@ add_filter( 'the_content', 'rv_sulz_termine_page_links', 50 );
 /**
  * Seite „Termine“: unter jedem kommenden Termin im Simple-Calendar-Kalender einen Link
  * „In Kalender übernehmen“ (dieselbe .ics-Adresse wie in der Leiste der Startseite).
- * Vergangene Termine bekommen keinen Link.
- *
- * @param string $content Inhalt.
- * @return string
+ * Per Skript, damit auch Termine einen Link bekommen, die erst beim Blättern geladen werden.
  */
-function rv_sulz_termine_page_event_links( $content ) {
-	if ( ! is_page( 'termine' ) || ! in_the_loop() || ! is_main_query() || false === strpos( $content, 'simcal-event' ) ) {
-		return $content;
+function rv_sulz_termine_page_event_links() {
+	if ( ! is_page( 'termine' ) ) {
+		return;
 	}
-	$known = array();
-	foreach ( rv_sulz_termine_upcoming( 100 ) as $e ) {
-		$known[ rv_sulz_termine_key( $e ) ] = $e;
+	$map = array();
+	foreach ( rv_sulz_termine_upcoming( 1000 ) as $e ) {
+		$map[ $e['start'] . '|' . $e['title'] ] = array(
+			'url'  => rv_sulz_termine_ics_url( rv_sulz_termine_key( $e ) ),
+			'file' => sanitize_title( $e['title'] ) . '.ics',
+		);
 	}
-	if ( ! $known ) {
-		return $content;
+	if ( ! $map ) {
+		return;
 	}
-	return preg_replace_callback(
-		'#(<li\b[^>]*\bsimcal-event\b[^>]*\bdata-start="(\d+)"[^>]*>)(.*?)(</li>)#s',
-		static function ( $m ) use ( $known ) {
-			if ( ! preg_match( '#class="[^"]*simcal-event-title[^"]*"[^>]*>(.*?)</span>#s', $m[3], $t ) ) {
-				return $m[0];
-			}
-			$title = trim( html_entity_decode( wp_strip_all_tags( $t[1] ), ENT_QUOTES, 'UTF-8' ) );
-			$key   = $m[2] . '-' . substr( md5( $title ), 0, 8 );
-			if ( ! isset( $known[ $key ] ) ) {
-				return $m[0];
-			}
-			$e    = $known[ $key ];
-			$link = sprintf(
-				'<p class="rv-termine-ics"><a href="%1$s" download="%2$s"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>%3$s<span class="screen-reader-text">: %4$s</span></a></p>',
-				esc_url( rv_sulz_termine_ics_url( $key ) ),
-				esc_attr( sanitize_title( $e['title'] ) . '.ics' ),
-				esc_html__( 'In Kalender übernehmen', 'rv-sulz' ),
-				esc_html( $e['title'] )
-			);
-			return $m[1] . $m[3] . $link . $m[4];
-		},
-		$content
-	);
+	$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+	$js    = '(function(){var map=' . wp_json_encode( $map, $flags ) . ',label=' . wp_json_encode( __( 'In Kalender übernehmen', 'rv-sulz' ), $flags ) . ';' . <<<'JS'
+
+function add(){
+	document.querySelectorAll('.simcal-calendar li.simcal-event[data-start]').forEach(function(li){
+		if(li.querySelector('.rv-termine-ics'))return;
+		var t=li.querySelector('.simcal-event-title');
+		var e=t&&map[li.getAttribute('data-start')+'|'+t.textContent.replace(/\s+/g,' ').trim()];
+		if(!e)return;
+		var p=document.createElement('p'),a=document.createElement('a'),s=document.createElement('span');
+		p.className='rv-termine-ics';
+		a.href=e.url;a.setAttribute('download',e.file);
+		a.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+		s.className='screen-reader-text';s.textContent=': '+t.textContent.trim();
+		a.append(label,s);p.append(a);li.append(p);
+	});
 }
-add_filter( 'the_content', 'rv_sulz_termine_page_event_links', 40 );
+add();
+document.querySelectorAll('.simcal-calendar').forEach(function(c){new MutationObserver(add).observe(c,{childList:true,subtree:true});});
+})();
+JS;
+	wp_print_inline_script_tag( $js, array( 'id' => 'rv-sulz-termine-ics' ) );
+}
+add_action( 'wp_footer', 'rv_sulz_termine_page_event_links', 20 );
